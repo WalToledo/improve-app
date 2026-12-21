@@ -84,5 +84,5 @@ tests/fixtures/     respuestas de IA e imágenes de prueba
 - [x] Helper `fechaDelDia` + test.
 - [x] Vitest configurado.
 - [x] Playwright configurado con DB de test y `AI_PROVIDER=mock`.
-- [ ] Proyecto en Vercel con env vars; primer deploy.
+- [x] Proyecto en Vercel con env vars; primer deploy.
 - [ ] Instalar la PWA en el celular y verificar.
