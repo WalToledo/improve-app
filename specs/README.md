@@ -27,7 +27,7 @@ App personal (PWA mobile-first) para registrar lo que como en el día y bajar de
 | 000 | [Design system](000-design-system.md) | en progreso |
 | 001 | [Setup](001-setup.md) | en progreso |
 | 002 | [Auth](002-auth.md) | hecha |
-| 003 | [Perfil y meta](003-perfil-y-meta.md) | pendiente |
+| 003 | [Perfil y meta](003-perfil-y-meta.md) | en progreso |
 | 004 | [Registro diario](004-registro-diario.md) | pendiente |
 | 005 | [Carga por texto](005-carga-por-texto.md) | pendiente |
 | 006 | [Escaneo de foto](006-escaneo-foto.md) | pendiente |

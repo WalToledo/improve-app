@@ -1,6 +1,6 @@
 # 003 — Perfil y meta
 
-**Estado**: pendiente
+**Estado**: en progreso
 **Depende de**: 002
 
 ## Objetivo
@@ -76,9 +76,9 @@ Cargar mis datos y mi peso, y que la app calcule sola la meta diaria de caloría
 
 ## Tareas
 
-- [ ] Tablas `perfil` y `peso` + migración.
-- [ ] `calcularMeta` pura + tests.
-- [ ] `obtenerMetaActual(userId)`.
-- [ ] Server actions: guardar perfil, guardar peso, guardar/limpiar override (con sesión).
-- [ ] Pantalla `/perfil`.
-- [ ] E2E.
+- [x] Tablas `perfil` y `peso` + migración.
+- [x] `calcularMeta` pura + tests.
+- [x] `obtenerMetaActual(userId)`.
+- [x] Server actions: guardar perfil, guardar peso, guardar/limpiar override (con sesión).
+- [x] Pantalla `/perfil`.
+- [x] E2E.

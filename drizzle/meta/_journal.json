@@ -8,6 +8,13 @@
       "when": 1797878145176,
       "tag": "0000_glossy_young_avengers",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797879682663,
+      "tag": "0001_elite_dreadnoughts",
+      "breakpoints": true
     }
   ]
 }
