@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { RevisionItems } from "@/components/revision-items";
+import { RevisionItems, type ItemRevision } from "@/components/revision-items";
 import type { ErrorAnalisis, ItemPropuesto } from "@/lib/ai/types";
-import type { DatosGuardar } from "@/lib/registro/acciones";
+import type { Fuente } from "@/lib/registro/acciones";
 import type { Comida } from "@/lib/registro/calculo";
 
 /** `entrada` = el servidor rechazó lo que mandamos (400) y trae su propio mensaje. */
@@ -67,10 +67,10 @@ export function AvisoError({ fallo, buscarHref, noEsComida }: AvisoProps) {
 }
 
 type RevisionProps = {
-  revision: { n: number; items: ItemPropuesto[] };
+  revision: { n: number; items: ItemRevision[] };
   fecha: string;
   comida: Comida;
-  fuente: DatosGuardar["fuente"];
+  fuente: Fuente;
 };
 
 export function Revision({ revision, ...props }: RevisionProps) {

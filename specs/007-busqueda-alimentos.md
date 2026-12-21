@@ -1,6 +1,6 @@
 # 007 — Búsqueda de alimentos
 
-**Estado**: pendiente
+**Estado**: hecha
 **Depende de**: 004 (la revisión); independiente de 005/006
 
 ## Objetivo
@@ -65,10 +65,20 @@ Cargar alimentos sin IA: buscar productos envasados en Open Food Facts o reusar 
 
 ## Tareas
 
-- [ ] Query de Mis alimentos + orden.
-- [ ] Proxy `GET /api/alimentos/buscar` con timeout y User-Agent.
-- [ ] Mapeo OFF → `ItemPropuesto` + tests.
-- [ ] Pestaña Buscar con selección múltiple y debounce.
-- [ ] Conectar con `RevisionItems` y con los atajos de error de 005/006.
-- [ ] E2E.
-- [ ] Probar en el celular con productos de góndola.
+- [x] Query de Mis alimentos + orden.
+- [x] Proxy `GET /api/alimentos/buscar` con timeout y User-Agent.
+- [x] Mapeo OFF → `ItemPropuesto` + tests.
+- [x] Pestaña Buscar con selección múltiple y debounce.
+- [x] Conectar con `RevisionItems` y con los atajos de error de 005/006.
+- [x] E2E.
+- [ ] Probar en el celular con productos de góndola (el proxy se probó contra OFF real desde la compu: dulce de leche, yogur Ser, Oreo).
+
+## Desvíos
+
+- **OFF vía Search-a-licious** (`search.openfoodfacts.org/search`): la API v2/v3 no tiene búsqueda de texto y `/cgi/search.pl` es legado con límite de 10 req/min. Filtro por país con `countries:"en:argentina"` en la consulta Lucene; las marcas vienen como `xx:la-serenisima` y se limpian. URL configurable con `OFF_SEARCH_URL`.
+- **Fuente por ítem**: una revisión desde Buscar mezcla `off` y `mis_alimentos`, así que `guardarItems` acepta `fuente` por ítem (si falta, usa la de la carga). Lo agregado a mano en esa revisión queda como `texto`.
+- **Mis alimentos por endpoint propio** (`GET /api/alimentos/propios`) para que no espere a OFF (hasta 5 s).
+- El orden de Mis alimentos se prueba en el E2E (es SQL), no en Vitest.
+- En los E2E, `OFF_SEARCH_URL` apunta a un puerto cerrado: nunca se llama al OFF real y se prueba el caso "no disponible" de verdad. La búsqueda OFF con resultados se intercepta con `page.route`.
+- `registro.spec` ya no trunca tablas enteras: borra solo sus fechas/nombres (los specs corren en paralelo).
+- **Riesgo**: OFF limita por IP y las funciones de Vercel comparten IPs; si aparece el aviso "no disponible" seguido, habría que cachear resultados por búsqueda.

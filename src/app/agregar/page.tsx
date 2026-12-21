@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { getSession } from "@/lib/auth";
 import { fechaDelDia, horaDelDia } from "@/lib/fecha";
 import { COMIDAS, comidaSugerida, type Comida } from "@/lib/registro/calculo";
+import { CargaBuscar } from "./buscar";
 import { CargaFoto } from "./foto";
 import { CargaTexto } from "./texto";
 
@@ -64,7 +65,7 @@ async function Contenido({ searchParams }: Props) {
       ) : via === "foto" ? (
         <CargaFoto key={`${fecha}-${comida}`} fecha={fecha} comida={comida} buscarHref={href("buscar")} textoHref={href("texto")} />
       ) : (
-        <p className="rounded-card bg-surface p-5 text-muted">Muy pronto vas a poder cargar comida desde acá.</p>
+        <CargaBuscar key={`${fecha}-${comida}`} fecha={fecha} comida={comida} />
       )}
     </>
   );

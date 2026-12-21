@@ -22,6 +22,8 @@ export default defineConfig({
     timeout: 180_000,
     env: {
       AI_PROVIDER: "mock",
+      // Puerto cerrado: los E2E nunca llaman al Open Food Facts real (y así se prueba el caso "no disponible").
+      OFF_SEARCH_URL: "http://127.0.0.1:9/search",
       DATABASE_URL: TEST_DATABASE_URL,
       BETTER_AUTH_URL: baseURL,
       BETTER_AUTH_SECRET: "secreto-solo-para-tests-e2e-0123456789",
