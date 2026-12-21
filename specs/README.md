@@ -6,7 +6,7 @@ App personal (PWA mobile-first) para registrar lo que como en el día y bajar de
 
 | Tema | Decisión |
 |---|---|
-| Plataforma | PWA mobile-first instalable, UI en español rioplatense, todo en gramos |
+| Plataforma | PWA mobile-first instalable en iPhone (Safari), UI en español rioplatense, todo en gramos |
 | Stack | Next.js (App Router) + TypeScript, Neon Postgres + Drizzle, deploy en Vercel (free) |
 | Auth | Better Auth email + password, registro cerrado después de crear mi cuenta |
 | IA | Gemini free tier (foto + texto), salida JSON validada con Zod, 1 reintento |
@@ -19,21 +19,30 @@ App personal (PWA mobile-first) para registrar lo que como en el día y bajar de
 | Fotos | Se comprimen en el cliente (~1024 px) y se descartan tras analizarlas |
 | Errores IA | "No reconocí comida" → pasar a Texto; cuota agotada → Buscar / Mis alimentos |
 | Tests | Vitest para lógica + Playwright E2E con Gemini mockeado y DB de test aparte |
+| Diseño | Fuente del sistema (SF Pro), berenjena como marca; proteína verde, carbos mostaza, grasas rojo; claro y oscuro siempre según el sistema |
+| Git | Nada directo a `main`: branch + PR (hook `pre-push`). Commits y PRs sin coautoría de Claude |
 
 ## Specs (en orden)
 
 | # | Spec | Estado |
 |---|---|---|
-| 000 | [Design system](000-design-system.md) | en progreso |
-| 001 | [Setup](001-setup.md) | en progreso |
+| 000 | [Design system](000-design-system.md) | hecha |
+| 001 | [Setup](001-setup.md) | hecha |
 | 002 | [Auth](002-auth.md) | hecha |
-| 003 | [Perfil y meta](003-perfil-y-meta.md) | en progreso |
+| 003 | [Perfil y meta](003-perfil-y-meta.md) | hecha |
 | 004 | [Registro diario](004-registro-diario.md) | pendiente |
 | 005 | [Carga por texto](005-carga-por-texto.md) | pendiente |
 | 006 | [Escaneo de foto](006-escaneo-foto.md) | pendiente |
 | 007 | [Búsqueda de alimentos](007-busqueda-alimentos.md) | pendiente |
 
 Texto va antes que foto a propósito: arma todo el circuito IA → revisión → guardar con algo fácil de probar; la foto después solo cambia la entrada.
+
+## Estado actual
+
+- Producción: https://improve-app-roan.vercel.app (deploy automático en cada merge a `main`).
+- Repo: https://github.com/WalToledo/improve-app (privado).
+- Hechas: 000, 001, 002, 003. Falta probar todo en el iPhone real (PWA instalada).
+- Próxima: **004 — Registro diario** (pantalla Hoy).
 
 ## Futuras (sin detallar)
 
