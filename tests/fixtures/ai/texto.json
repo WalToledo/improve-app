@@ -1,0 +1,4 @@
+{ "items": [
+  { "nombre": "Milanesa de carne", "gramos": 200, "kcal100": 250, "proteina100": 18, "carbos100": 12, "grasa100": 14 },
+  { "nombre": "Puré de papa", "gramos": 150, "kcal100": 110, "proteina100": 2, "carbos100": 16, "grasa100": 4 }
+] }
