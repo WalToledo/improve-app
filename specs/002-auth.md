@@ -1,6 +1,6 @@
 # 002 — Auth
 
-**Estado**: pendiente
+**Estado**: en progreso
 **Depende de**: 001
 
 ## Objetivo
@@ -60,12 +60,12 @@ Que solo yo pueda usar la app (y gastar mi cuota de Gemini): login con email y c
 
 ## Tareas
 
-- [ ] Instalar y configurar Better Auth con adaptador Drizzle.
-- [ ] Generar tablas de auth y migrar.
-- [ ] Handler `/api/auth/*`.
-- [ ] Regla de registro cerrado (`SIGNUP_ENABLED` + "ya existe usuario").
-- [ ] Middleware de redirección + helper `requireSession()` para API/server actions.
-- [ ] Pantalla `/login`.
-- [ ] Seed de usuario para E2E + helper de login en Playwright.
-- [ ] Tests unitarios y E2E.
-- [ ] Crear mi cuenta en prod y cerrar el registro.
+- [x] Instalar y configurar Better Auth con adaptador Drizzle.
+- [x] Generar tablas de auth y migrar.
+- [x] Handler `/api/auth/*`.
+- [x] Regla de registro cerrado (`SIGNUP_ENABLED` + "ya existe usuario").
+- [x] Middleware de redirección + helper `requireSession()` para API/server actions.
+- [x] Pantalla `/login`.
+- [x] Seed de usuario para E2E + helper de login en Playwright.
+- [x] Tests unitarios y E2E.
+- [ ] Crear mi cuenta en prod y cerrar el registro. (lo hace el usuario: `SIGNUP_ENABLED=true` → `/registro` → volver a `false`)

@@ -1,19 +1,32 @@
 import { defineConfig, devices } from "@playwright/test";
+import { SESION, TEST_DATABASE_URL } from "./tests/e2e/helpers";
 
 const PORT = 3100;
+const baseURL = `http://localhost:${PORT}`;
 
 export default defineConfig({
   testDir: "tests/e2e",
-  use: { baseURL: `http://localhost:${PORT}`, ...devices["Pixel 7"] },
-  projects: [{ name: "mobile-chrome", use: { ...devices["Pixel 7"] } }],
+  use: { baseURL, ...devices["Pixel 7"] },
+  projects: [
+    { name: "setup", testMatch: /.*\.setup\.ts/ },
+    {
+      name: "mobile-chrome",
+      use: { ...devices["Pixel 7"], storageState: SESION },
+      dependencies: ["setup"],
+    },
+  ],
   webServer: {
     command: `npm run build && npx next start -p ${PORT}`,
-    url: `http://localhost:${PORT}`,
+    url: `${baseURL}/login`,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
     env: {
       AI_PROVIDER: "mock",
-      DATABASE_URL: process.env.TEST_DATABASE_URL ?? "postgres://improve:improve@localhost:5433/improve_test",
+      DATABASE_URL: TEST_DATABASE_URL,
+      BETTER_AUTH_URL: baseURL,
+      BETTER_AUTH_SECRET: "secreto-solo-para-tests-e2e-0123456789",
+      // El setup crea el usuario con la DB vacía; después la regla "ya hay usuario" cierra el registro.
+      SIGNUP_ENABLED: "true",
     },
   },
 });
