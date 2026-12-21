@@ -11,6 +11,15 @@ PWA personal (un solo usuario, iPhone) para registrar comidas, calorías y macro
 - Al cerrar una spec: tildar tareas, poner `**Estado**: hecha` en la spec y en `specs/README.md`, anotar desvíos en la propia spec.
 - UI: usar `src/components/ui/` y los tokens de `src/app/globals.css`. Fuente del sistema. Toda pantalla tiene que verse bien en claro y oscuro (`prefers-color-scheme`, sin toggle). Revisar con capturas Playwright 390×844 en ambos temas (esperar contenido antes de capturar).
 
+## Memoria (Engram)
+
+La memoria del proyecto vive en **Engram**, proyecto `improve-app`.
+
+- Al empezar una conversación: `mem_context` y `mem_search` para recuperar decisiones y el estado.
+- Después de cada cosa significativa (spec cerrada, decisión, bug con causa no obvia, gotcha, cambio de config) guardarla con `mem_save`. Formato **What / Why / Where / Learned**; si el tema ya existe, actualizar la misma entrada (`topic_key`, por ejemplo `improve-app/decisiones` o `improve-app/spec-004`) en vez de duplicar.
+- Al cerrar una sesión de trabajo: `mem_session_summary`.
+- Nada de secretos (keys, URLs de la base, contraseñas) en Engram.
+
 ## Comandos
 
 | Qué | Comando |
