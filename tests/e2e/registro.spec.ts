@@ -18,7 +18,9 @@ const resumen = (page: Page) => page.getByRole("region", { name: "Resumen del dÃ
 test.describe.configure({ mode: "serial" });
 
 test.beforeAll(async () => {
-  await sql`truncate table registro, alimento_propio`;
+  // Solo lo propio: los otros specs corren en paralelo sobre la misma DB.
+  await sql`delete from registro where fecha in (${hoy}, ${ayer})`;
+  await sql`delete from alimento_propio where nombre like 'pan%'`;
   await sembrar(hoy, "almuerzo", "arroz blanco", 100, 130);
   await sembrar(ayer, "cena", "milanesa", 200, 250);
   await sembrar(ayer, "cena", "ensalada", 100, 40);

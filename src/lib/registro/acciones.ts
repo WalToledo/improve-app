@@ -15,6 +15,8 @@ const comida = z.enum(COMIDAS);
 const fecha = z.iso.date().refine((f) => f >= "2000-01-01" && f <= fechaDelDia(), "Fecha inválida");
 const gramos = z.number().positive("Los gramos tienen que ser mayores a 0").max(5000, "Demasiados gramos");
 const valor = z.number().nonnegative().max(1000);
+const fuente = z.enum(["foto", "texto", "off", "mis_alimentos"]);
+export type Fuente = z.infer<typeof fuente>;
 
 const ItemSchema = z.object({
   nombre: z.string().trim().min(1, "Cada ítem necesita un nombre").max(120),
@@ -23,12 +25,13 @@ const ItemSchema = z.object({
   proteina100: valor,
   carbos100: valor,
   grasa100: valor,
+  fuente: fuente.optional(), // si falta, la de la carga
 });
 
 const GuardarSchema = z.object({
   fecha,
   comida,
-  fuente: z.enum(["foto", "texto", "off", "mis_alimentos"]),
+  fuente,
   items: z.array(ItemSchema).min(1, "Agregá al menos un ítem").max(50),
 });
 export type DatosGuardar = z.input<typeof GuardarSchema>;
@@ -51,7 +54,7 @@ export async function guardarItems(datos: DatosGuardar): Promise<Resultado> {
   // Mismo nombre repetido en una carga: queda el último en Mis alimentos (un upsert no puede tocar dos veces la misma fila).
   const propios = new Map(items.map((i) => [normalizarNombre(i.nombre), i]));
   await db.transaction(async (tx) => {
-    await tx.insert(registro).values(items.map((i) => ({ ...i, userId, fecha, comida, fuente })));
+    await tx.insert(registro).values(items.map((i) => ({ ...i, userId, fecha, comida, fuente: i.fuente ?? fuente })));
     await tx
       .insert(alimentoPropio)
       .values(
