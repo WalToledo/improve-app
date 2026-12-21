@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { RevisionItems } from "@/components/revision-items";
 import { getSession } from "@/lib/auth";
 import { fechaDelDia, horaDelDia } from "@/lib/fecha";
 import { COMIDAS, comidaSugerida, type Comida } from "@/lib/registro/calculo";
+import { CargaTexto } from "./texto";
 
 type Pestania = "foto" | "texto" | "buscar";
 type Props = { searchParams: Promise<{ fecha?: string; comida?: string; via?: string }> };
@@ -59,8 +59,7 @@ async function Contenido({ searchParams }: Props) {
       </nav>
 
       {via === "texto" ? (
-        // shortcut: hasta la 005 el Texto es carga a mano; la 005 suma la descripción con IA arriba de la revisión.
-        <RevisionItems key={`${fecha}-${comida}`} items={[]} fecha={fecha} comida={comida} fuente="texto" />
+        <CargaTexto key={`${fecha}-${comida}`} fecha={fecha} comida={comida} buscarHref={href("buscar")} />
       ) : (
         <p className="rounded-card bg-surface p-5 text-muted">Muy pronto vas a poder cargar comida desde acá.</p>
       )}

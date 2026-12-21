@@ -1,6 +1,6 @@
 # 005 — Carga por texto
 
-**Estado**: pendiente
+**Estado**: hecha
 **Depende de**: 004
 
 ## Objetivo
@@ -79,10 +79,19 @@ Escribir lo que comí en lenguaje natural ("200 g de milanesa con puré y una co
 
 ## Tareas
 
-- [ ] Schema Zod `ItemPropuesto` compartido (lo reusan 006 y 007).
-- [ ] Prompt de texto.
-- [ ] `analizarTexto` en la implementación Gemini + fixtures en el mock.
-- [ ] Endpoint `POST /api/analizar/texto` con reintento y mapeo de errores.
-- [ ] Pestaña Texto conectada a `RevisionItems`.
-- [ ] Tests unitarios y E2E.
-- [ ] Probar en el celular con comidas reales y ajustar el prompt.
+- [x] Schema Zod `ItemPropuesto` compartido (lo reusan 006 y 007).
+- [x] Prompt de texto.
+- [x] `analizarTexto` en la implementación Gemini + fixtures en el mock.
+- [x] Endpoint `POST /api/analizar/texto` con reintento y mapeo de errores.
+- [x] Pestaña Texto conectada a `RevisionItems`.
+- [x] Tests unitarios y E2E.
+- [ ] Probar en el celular con comidas reales y ajustar el prompt (el prompt se probó contra Gemini real desde la compu; falta el celular).
+
+## Desvíos
+
+- `ItemPropuesto`, `analizarTexto` en Gemini, JSON schema y el reintento ya existían desde la 001. Acá se separó el reintento en `pedirConReintento` (`src/lib/ai/parse.ts`) para testearlo sin Gemini, y la cuota también se detecta por `RESOURCE_EXHAUSTED` en el mensaje.
+- El prompt de texto agrega reglas propias sobre el prompt base. Probado con Gemini real: separa alimentos, convierte unidades caseras, detecta "no es comida". Se ajustó porque en "200 g de milanesa con puré" repartía los 200 g entre los dos ítems.
+- La pestaña Texto conserva "O cargalo a mano" (revisión vacía) de la 004.
+- "Buscar alimento" y "Mis alimentos" llevan los dos a la pestaña Buscar (Mis alimentos vive ahí en la 007).
+- Body inválido (vacío o > 500 caracteres) → 400 con mensaje, no está en la tabla de errores de la spec.
+- Mock: los textos `cuota` y `falla` simulan esos errores para los E2E.
