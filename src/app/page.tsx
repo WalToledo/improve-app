@@ -6,11 +6,11 @@ import { Card } from "@/components/ui/card";
 import { KcalRing } from "@/components/ui/kcal-ring";
 import { MacroBar } from "@/components/ui/macro-bar";
 import { getSession } from "@/lib/auth";
-import { fechaDelDia, sumarDias } from "@/lib/fecha";
+import { fechaDelDia, inicioSemana, sumarDias } from "@/lib/fecha";
 import { obtenerMetaActual } from "@/lib/meta";
-import { obtenerRegistros } from "@/lib/registro";
+import { diasConRegistro, obtenerRegistros } from "@/lib/registro";
 import { COMIDAS, NOMBRE_COMIDA, totalesDia } from "@/lib/registro/calculo";
-import { Flecha, ItemDelDia, SelectorFecha } from "./dia";
+import { ItemDelDia, SelectorFecha, TiraSemanal } from "./dia";
 
 type Props = { searchParams: Promise<{ fecha?: string | string[] }> };
 
@@ -27,6 +27,15 @@ export default function Home({ searchParams }: Props) {
 const fmtTitulo = new Intl.DateTimeFormat("es-AR", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
 const fmt = new Intl.NumberFormat("es-AR", { maximumFractionDigits: 0 });
 
+function Subtotal({ t }: { t: ReturnType<typeof totalesDia> }) {
+  return (
+    <span className="text-sm text-muted">
+      <span className="num text-base text-ink">{fmt.format(t.kcal)}</span> kcal · {fmt.format(t.proteina)} P ·{" "}
+      {fmt.format(t.carbos)} C · {fmt.format(t.grasa)} G
+    </span>
+  );
+}
+
 function titulo(fecha: string, hoy: string) {
   if (fecha === hoy) return "Hoy";
   if (fecha === sumarDias(hoy, -1)) return "Ayer";
@@ -41,16 +50,25 @@ async function Dia({ searchParams }: Props) {
   // Sin fecha, inválida o futura → hoy.
   const fecha = typeof pedida === "string" && /^\d{4}-\d{2}-\d{2}$/.test(pedida) && pedida <= hoy ? pedida : hoy;
 
-  const [items, meta] = await Promise.all([obtenerRegistros(session.user.id, fecha), obtenerMetaActual(session.user.id)]);
+  // Hasta 6 semanas antes de la elegida y hasta la semana actual.
+  const actual = inicioSemana(hoy);
+  const primera = sumarDias(inicioSemana(fecha), -7 * 6);
+  const ultima = [sumarDias(inicioSemana(fecha), 7 * 6), actual].sort()[0];
+  const semanas: string[][] = [];
+  for (let s = primera; s <= ultima; s = sumarDias(s, 7)) semanas.push([0, 1, 2, 3, 4, 5, 6].map((d) => sumarDias(s, d)));
+
+  const [items, meta, conRegistro] = await Promise.all([
+    obtenerRegistros(session.user.id, fecha),
+    obtenerMetaActual(session.user.id),
+    diasConRegistro(session.user.id, primera, sumarDias(ultima, 6)),
+  ]);
   const total = totalesDia(items);
-  const conFecha = (f: string) => (f === hoy ? "/" : `/?fecha=${f}`);
 
   return (
     <>
-      <header className="flex items-center gap-3">
-        <Flecha dir="anterior" href={conFecha(sumarDias(fecha, -1))} />
+      <header className="flex flex-col gap-3">
         <SelectorFecha fecha={fecha} hoy={hoy} titulo={titulo(fecha, hoy)} />
-        <Flecha dir="siguiente" href={fecha < hoy ? conFecha(sumarDias(fecha, 1)) : undefined} />
+        <TiraSemanal semanas={semanas} fecha={fecha} hoy={hoy} conRegistro={conRegistro} />
       </header>
 
       <Card role="region" className="flex flex-col gap-5" aria-label="Resumen del día">
@@ -80,11 +98,7 @@ async function Dia({ searchParams }: Props) {
           <section key={comida} aria-label={NOMBRE_COMIDA[comida]} className="flex flex-col gap-2">
             <div className="flex items-baseline justify-between">
               <h2 className="text-lg font-semibold">{NOMBRE_COMIDA[comida]}</h2>
-              {deComida.length > 0 && (
-                <span className="text-sm text-muted">
-                  <span className="num text-base text-ink">{fmt.format(totalesDia(deComida).kcal)}</span> kcal
-                </span>
-              )}
+              {deComida.length > 0 && <Subtotal t={totalesDia(deComida)} />}
             </div>
             <Card className="py-1">
               {deComida.length > 0 ? (

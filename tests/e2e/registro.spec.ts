@@ -13,6 +13,10 @@ async function sembrar(fecha: string, comida: string, nombre: string, gramos: nu
     select id, ${fecha}, ${comida}, ${nombre}, ${gramos}, ${kcal100}, 10, 20, 5, 'texto' from "user" where email = ${USUARIO_TEST.email}`;
 }
 
+const nombreDia = (f: string) =>
+  new Intl.DateTimeFormat("es-AR", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${f}T00:00:00Z`));
+const semana = (page: Page) => page.getByRole("navigation", { name: "Semana" });
+
 const resumen = (page: Page) => page.getByRole("region", { name: "Resumen del día" });
 
 test.describe.configure({ mode: "serial" });
@@ -43,9 +47,19 @@ test("editar los gramos de un ítem cambia los totales del día", async ({ page 
   await expect(page.getByRole("region", { name: "Almuerzo" }).getByText("250 g")).toBeVisible();
 });
 
+test("la tira semanal marca los días con comidas y lleva al día tocado", async ({ page }) => {
+  await page.goto("/");
+  const dia = sumarDias(hoy, -5); // sin ítems sembrados
+  await expect(semana(page).getByRole("link", { name: `${nombreDia(hoy)}, con comidas` })).toHaveAttribute("aria-current", "date");
+  await expect(semana(page).getByRole("link", { name: nombreDia(dia), exact: true })).toBeAttached();
+  await semana(page).getByRole("link", { name: nombreDia(dia), exact: true }).click();
+  await expect(page).toHaveURL(new RegExp(`fecha=${dia}`));
+  await expect(semana(page).getByRole("link", { name: nombreDia(dia), exact: true })).toHaveAttribute("aria-current", "date");
+});
+
 test("en el día anterior, borrar un ítem lo saca y baja el total", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("link", { name: "Día anterior" }).click();
+  await semana(page).getByRole("link", { name: `${nombreDia(ayer)}, con comidas` }).click();
   await expect(page.getByRole("heading", { name: "Ayer" })).toBeVisible();
   await expect(resumen(page).getByText("540", { exact: true })).toBeVisible();
 

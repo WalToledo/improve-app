@@ -27,3 +27,9 @@ export function sumarDias(fecha: string, dias: number): string {
   d.setUTCDate(d.getUTCDate() + dias);
   return d.toISOString().slice(0, 10);
 }
+
+/** Lunes de la semana de una fecha YYYY-MM-DD. */
+export function inicioSemana(fecha: string): string {
+  const dia = new Date(`${fecha}T00:00:00Z`).getUTCDay(); // 0 = domingo
+  return sumarDias(fecha, -((dia + 6) % 7));
+}

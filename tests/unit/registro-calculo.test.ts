@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { horaDelDia, sumarDias } from "@/lib/fecha";
+import { horaDelDia, inicioSemana, sumarDias } from "@/lib/fecha";
 import { comidaSugerida, macrosItem, normalizarNombre, totalesDia } from "@/lib/registro/calculo";
 
 const arroz = { gramos: 150, kcal100: 130, proteina100: 2.7, carbos100: 28, grasa100: 0.3 };
@@ -53,5 +53,17 @@ describe("sumarDias", () => {
   it("cruza meses y años", () => {
     expect(sumarDias("2026-03-01", -1)).toBe("2026-02-28");
     expect(sumarDias("2026-12-31", 1)).toBe("2027-01-01");
+  });
+});
+
+describe("inicioSemana", () => {
+  it("devuelve el lunes de la semana", () => {
+    expect(inicioSemana("2026-12-21")).toBe("2026-12-21"); // lunes
+    expect(inicioSemana("2026-12-27")).toBe("2026-12-21"); // domingo
+    expect(inicioSemana("2026-12-24")).toBe("2026-12-21");
+  });
+  it("cruza meses y años", () => {
+    expect(inicioSemana("2026-10-01")).toBe("2026-09-28");
+    expect(inicioSemana("2027-01-02")).toBe("2026-12-28");
   });
 });

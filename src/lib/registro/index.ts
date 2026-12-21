@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, desc, eq, ilike } from "drizzle-orm";
+import { and, asc, between, desc, eq, ilike } from "drizzle-orm";
 import { db } from "@/db";
 import { alimentoPropio, registro } from "@/db/schema";
 import { normalizarNombre } from "./calculo";
@@ -10,6 +10,15 @@ export async function obtenerRegistros(userId: string, fecha: string) {
     .from(registro)
     .where(and(eq(registro.userId, userId), eq(registro.fecha, fecha)))
     .orderBy(asc(registro.creadoEn), asc(registro.id));
+}
+
+/** Fechas (YYYY-MM-DD) entre `desde` y `hasta` que tienen al menos un ítem. */
+export async function diasConRegistro(userId: string, desde: string, hasta: string) {
+  const filas = await db
+    .selectDistinct({ fecha: registro.fecha })
+    .from(registro)
+    .where(and(eq(registro.userId, userId), between(registro.fecha, desde, hasta)));
+  return filas.map((f) => f.fecha);
 }
 
 /** Hasta 10 de Mis alimentos que contienen `q`, los más usados y recientes primero. */
