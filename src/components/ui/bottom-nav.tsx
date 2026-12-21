@@ -9,7 +9,7 @@ const tabs = [
 ];
 
 /** Navegación inferior fija: Hoy, el botón central de agregar y Perfil. */
-export function BottomNav() {
+export function BottomNav({ agregarHref = "/agregar" }: { agregarHref?: string }) {
   const ruta = usePathname();
   const tab = (t: (typeof tabs)[number]) => (
     <Link
@@ -26,7 +26,7 @@ export function BottomNav() {
       <div className="mx-auto flex max-w-md items-center px-4 py-1.5">
         {tab(tabs[0])}
         <Link
-          href="/agregar"
+          href={agregarHref}
           aria-label="Agregar comida"
           className="pressable -mt-6 flex size-16 items-center justify-center rounded-full bg-brand text-brand-ink shadow-[0_6px_20px_-6px_var(--c-brand)]"
         >
