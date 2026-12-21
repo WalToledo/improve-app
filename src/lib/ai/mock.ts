@@ -9,8 +9,13 @@ async function fixture(nombre: string) {
   return parsearRespuesta(JSON.parse(await readFile(path.join(dir, `${nombre}.json`), "utf8")));
 }
 
-// Texto "no-comida" simula una entrada no reconocida; todo lo demás devuelve el fixture base.
+// Textos especiales simulan errores ("no-comida", "cuota", "falla"); todo lo demás devuelve el fixture base.
 export const mockAnalyzer: FoodAnalyzer = {
-  analizarTexto: (texto) => fixture(texto.trim() === "no-comida" ? "vacio" : "texto"),
+  analizarTexto: async (texto) => {
+    const t = texto.trim();
+    if (t === "cuota") return { ok: false, error: "cuota" };
+    if (t === "falla") return { ok: false, error: "invalido" };
+    return fixture(t === "no-comida" ? "vacio" : "texto");
+  },
   analizarImagen: () => fixture("imagen"),
 };

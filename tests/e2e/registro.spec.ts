@@ -57,6 +57,7 @@ test("en el día anterior, borrar un ítem lo saca y baja el total", async ({ pa
 test("guardar desde Agregar lo suma a la comida y a Mis alimentos sin duplicar", async ({ page }) => {
   for (const gramos of ["50", "80"]) {
     await page.goto(`/agregar?fecha=${ayer}&comida=merienda`);
+    await page.getByRole("button", { name: "O cargalo a mano" }).click();
     await page.getByLabel("Alimento").fill("Pan Lactal ");
     await page.getByLabel("Gramos").fill(gramos);
     await page.getByLabel("Kcal").fill("250");
@@ -69,6 +70,6 @@ test("guardar desde Agregar lo suma a la comida y a Mis alimentos sin duplicar",
   }
 
   await expect(page.getByRole("region", { name: "Merienda" }).getByRole("button", { name: /pan lactal/i })).toHaveCount(2);
-  const propios = await sql`select nombre, usos, gramos_habituales::float as g from alimento_propio`;
+  const propios = await sql`select nombre, usos, gramos_habituales::float as g from alimento_propio where nombre like 'pan%'`;
   expect(propios).toEqual([{ nombre: "pan lactal", usos: 2, g: 80 }]);
 });
