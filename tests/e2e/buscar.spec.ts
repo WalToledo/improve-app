@@ -1,0 +1,71 @@
+import { expect, test } from "@playwright/test";
+import postgres from "postgres";
+import { fechaDelDia, sumarDias } from "../../src/lib/fecha";
+import { TEST_DATABASE_URL, USUARIO_TEST } from "./helpers";
+
+// Cuatro días atrás y nombres "zz…" para no chocar con los otros specs (comparten la DB).
+const fecha = sumarDias(fechaDelDia(), -4);
+const sql = postgres(TEST_DATABASE_URL, { max: 1, onnotice: () => {} });
+
+test.beforeAll(async () => {
+  await sql`delete from alimento_propio where nombre like 'zz%'`;
+  for (const [nombre, usos] of [["zz yogur", 1], ["zz avena", 5], ["zz banana", 3]] as const) {
+    await sql`
+      insert into alimento_propio (user_id, nombre, kcal_100, proteina_100, carbos_100, grasa_100, gramos_habituales, usos)
+      select id, ${nombre}, 100, 5, 15, 2, 50, ${usos} from "user" where email = ${USUARIO_TEST.email}`;
+  }
+});
+test.afterAll(() => sql.end());
+
+test("con el buscador vacío, Mis alimentos muestra los más usados primero", async ({ page }) => {
+  await page.goto("/agregar?via=buscar");
+  const nombres = page.getByRole("region", { name: "Mis alimentos" }).getByRole("listitem").filter({ hasText: /^zz/i });
+  await expect(nombres).toHaveText([/zz avena/i, /zz banana/i, /zz yogur/i]);
+});
+
+test("elegir uno de Mis alimentos y uno de OFF → revisión → guardar con la fuente de cada uno", async ({ page }) => {
+  await page.route("**/api/alimentos/buscar?*", (r) =>
+    r.fulfill({
+      json: {
+        offDisponible: true,
+        items: [{ nombre: "Zz granola (marca)", gramos: 40, kcal100: 450, proteina100: 10, carbos100: 60, grasa100: 15, incompleto: true }],
+      },
+    }),
+  );
+  await page.goto(`/agregar?fecha=${fecha}&comida=desayuno&via=buscar`);
+  await page.getByLabel("Buscar alimento").fill("zz");
+
+  const off = page.getByRole("region", { name: "Open Food Facts" });
+  await expect(off.getByText("Dato incompleto")).toBeVisible();
+  await off.getByLabel(/zz granola/i).check();
+  await page.getByRole("region", { name: "Mis alimentos" }).getByLabel(/zz avena/i).check();
+  await page.getByRole("button", { name: "Revisar (2)" }).click();
+
+  const items = page.getByRole("list", { name: "Ítems a guardar" }).getByRole("listitem");
+  await expect(items).toHaveCount(2);
+  await expect(page.getByLabel("Total a guardar")).toHaveText("230 kcal"); // granola 40 g = 180 + avena 50 g = 50
+  await page.getByRole("button", { name: "Guardar" }).click();
+
+  await expect(page.getByRole("region", { name: "Desayuno" }).getByRole("button")).toHaveCount(2);
+  const filas = await sql`select nombre, fuente from registro where fecha = ${fecha} and comida = 'desayuno' order by nombre`;
+  expect(filas.map((f) => [f.nombre, f.fuente])).toEqual([
+    ["zz avena", "mis_alimentos"],
+    ["Zz granola (marca)", "off"],
+  ]);
+});
+
+test("si Open Food Facts no responde se avisa y Mis alimentos sigue andando", async ({ page }) => {
+  // El servidor de test apunta OFF a un puerto cerrado.
+  await page.goto("/agregar?via=buscar");
+  await page.getByLabel("Buscar alimento").fill("zz banana");
+  await expect(page.getByText("Open Food Facts no está disponible ahora.")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Mis alimentos" }).getByText(/zz banana/i)).toBeVisible();
+});
+
+test.describe("sin sesión", () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
+  test("los endpoints devuelven 401", async ({ request }) => {
+    expect((await request.get("/api/alimentos/buscar?q=leche")).status()).toBe(401);
+    expect((await request.get("/api/alimentos/propios?q=leche")).status()).toBe(401);
+  });
+});

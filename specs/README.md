@@ -33,7 +33,7 @@ App personal (PWA mobile-first) para registrar lo que como en el día y bajar de
 | 004 | [Registro diario](004-registro-diario.md) | hecha |
 | 005 | [Carga por texto](005-carga-por-texto.md) | hecha |
 | 006 | [Escaneo de foto](006-escaneo-foto.md) | hecha |
-| 007 | [Búsqueda de alimentos](007-busqueda-alimentos.md) | pendiente |
+| 007 | [Búsqueda de alimentos](007-busqueda-alimentos.md) | hecha |
 
 Texto va antes que foto a propósito: arma todo el circuito IA → revisión → guardar con algo fácil de probar; la foto después solo cambia la entrada.
 
@@ -41,8 +41,8 @@ Texto va antes que foto a propósito: arma todo el circuito IA → revisión →
 
 - Producción: https://improve-app-roan.vercel.app (deploy automático en cada merge a `main`).
 - Repo: https://github.com/WalToledo/improve-app (privado).
-- Hechas: 000, 001, 002, 003, 004, 005, 006. Falta probar todo en el iPhone real (PWA instalada).
-- Próxima: **007 — Búsqueda de alimentos** (Open Food Facts + Mis alimentos en la pestaña Buscar).
+- Hechas: 000–007 (todas las specs del plan). Falta probar todo en el iPhone real (PWA instalada): texto, foto y búsqueda con comidas y productos reales.
+- Próxima: probar en el celular y después elegir entre las futuras.
 
 ## Futuras (sin detallar)
 

@@ -5,11 +5,12 @@ import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import type { ItemPropuesto } from "@/lib/ai/types";
-import { guardarItems, type DatosGuardar } from "@/lib/registro/acciones";
+import { guardarItems, type Fuente } from "@/lib/registro/acciones";
 import { COMIDAS, NOMBRE_COMIDA, macrosItem, totalesDia, type Comida } from "@/lib/registro/calculo";
 
 type Campos = Record<keyof ItemPropuesto, string>;
-type Fila = Campos & { clave: number };
+type Fila = Campos & { clave: number; fuente?: Fuente };
+export type ItemRevision = ItemPropuesto & { fuente?: Fuente };
 
 const CAMPOS_100 = [
   ["kcal100", "Kcal"],
@@ -27,8 +28,9 @@ const aTexto = (n: number) => String(Math.round(n * 10) / 10).replace(".", ",");
 const fmt = new Intl.NumberFormat("es-AR", { maximumFractionDigits: 0 });
 
 let siguienteClave = 0;
-const fila = (i?: ItemPropuesto): Fila => ({
+const fila = (i?: ItemRevision): Fila => ({
   clave: siguienteClave++,
+  fuente: i?.fuente,
   nombre: i?.nombre ?? "",
   gramos: i ? aTexto(i.gramos) : "",
   kcal100: i ? aTexto(i.kcal100) : "",
@@ -47,10 +49,11 @@ const numeros = (f: Fila) => ({
 });
 
 type Props = {
-  items: ItemPropuesto[];
+  items: ItemRevision[];
   fecha: string;
   comida: Comida;
-  fuente: DatosGuardar["fuente"];
+  /** Fuente de los ítems que no traen la suya (incluidos los agregados a mano). */
+  fuente: Fuente;
 };
 
 /** Revisión editable de ítems antes de guardarlos. La usan texto, foto y búsqueda (005–007). */
@@ -70,7 +73,7 @@ export function RevisionItems({ items, fecha, comida: comidaInicial, fuente }: P
     if (invalida) return setError(`Revisá los números de "${invalida.nombre || "el ítem sin nombre"}"`);
     setError(undefined);
     empezar(async () => {
-      const r = await guardarItems({ fecha, comida, fuente, items: filas.map((f) => ({ nombre: f.nombre, ...numeros(f) })) });
+      const r = await guardarItems({ fecha, comida, fuente, items: filas.map((f) => ({ nombre: f.nombre, fuente: f.fuente, ...numeros(f) })) });
       if (!r.ok) return setError(r.error);
       router.push(`/?fecha=${fecha}`);
     });
