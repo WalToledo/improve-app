@@ -1,0 +1,9 @@
+#!/bin/sh
+# Bloquea el push directo a main: todo entra por branch + PR.
+while read -r local_ref local_sha remote_ref remote_sha; do
+  if [ "$remote_ref" = "refs/heads/main" ]; then
+    echo "✋ Push directo a main bloqueado. Creá una branch: git switch -c feat/lo-que-sea" >&2
+    exit 1
+  fi
+done
+exit 0
