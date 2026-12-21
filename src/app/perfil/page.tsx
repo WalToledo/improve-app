@@ -4,9 +4,11 @@ import { BottomNav } from "@/components/ui/bottom-nav";
 import { Card } from "@/components/ui/card";
 import { getSession } from "@/lib/auth";
 import { fechaDelDia } from "@/lib/fecha";
+import { obtenerAvisos } from "@/lib/avisos";
 import { obtenerPerfil, obtenerPesos } from "@/lib/meta";
 import { calcularMeta } from "@/lib/meta/calculo";
 import { BotonSalir } from "../salir";
+import { Avisos } from "./avisos";
 import { FormOverride, FormPerfil, FormPeso } from "./formularios";
 
 export default function PerfilPage() {
@@ -28,7 +30,11 @@ async function Contenido() {
   const session = await getSession();
   if (!session) redirect("/login");
   const hoy = fechaDelDia();
-  const [perfil, pesos] = await Promise.all([obtenerPerfil(session.user.id), obtenerPesos(session.user.id)]);
+  const [perfil, pesos, avisos] = await Promise.all([
+    obtenerPerfil(session.user.id),
+    obtenerPesos(session.user.id),
+    obtenerAvisos(session.user.id),
+  ]);
   const meta = perfil && pesos[0] ? calcularMeta(perfil, pesos[0].kg, hoy) : null;
 
   return (
@@ -94,6 +100,13 @@ async function Contenido() {
               ))}
             </ul>
           )}
+        </Card>
+      </section>
+
+      <section className="flex flex-col gap-3">
+        <h2 className="text-lg font-semibold">Avisos</h2>
+        <Card>
+          <Avisos avisos={avisos} />
         </Card>
       </section>
 

@@ -35,7 +35,8 @@ App personal (PWA mobile-first) para registrar lo que como en el día y bajar de
 | 006 | [Escaneo de foto](006-escaneo-foto.md) | hecha |
 | 007 | [Búsqueda de alimentos](007-busqueda-alimentos.md) | hecha |
 | 008 | [Semana en Hoy](008-semana-en-hoy.md) | hecha |
-| 009 | [Notificaciones](009-notificaciones.md) | pendiente |
+| 009 | [Notificaciones](009-notificaciones.md) | hecha |
+| 010 | [Foto + voz](010-foto-y-voz.md) | pendiente |
 
 Texto va antes que foto a propósito: arma todo el circuito IA → revisión → guardar con algo fácil de probar; la foto después solo cambia la entrada.
 
@@ -44,7 +45,7 @@ Texto va antes que foto a propósito: arma todo el circuito IA → revisión →
 - Producción: https://improve-app-roan.vercel.app (deploy automático en cada merge a `main`).
 - Repo: https://github.com/WalToledo/improve-app (privado).
 - Hechas: 000–007. Probada en el iPhone (PWA instalada): anda bien.
-- Próxima: **009 — Notificaciones**.
+- Próxima: **010 — Foto + voz**. Pendiente probar los avisos en el iPhone.
 
 ## Futuras (sin detallar)
 

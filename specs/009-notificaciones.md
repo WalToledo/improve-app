@@ -1,6 +1,6 @@
 # 009 — Notificaciones
 
-**Estado**: pendiente
+**Estado**: hecha
 **Depende de**: 004
 
 ## Objetivo
@@ -44,9 +44,18 @@ Recordatorios en el celular para no olvidarme de cargar las comidas ni de pesarm
 
 ## Tareas
 
-- [ ] Service worker + registro.
-- [ ] Claves VAPID y tabla de suscripciones.
-- [ ] Preferencias en Perfil.
-- [ ] Lógica de qué avisar + tests.
-- [ ] Tarea programada + endpoint de envío.
-- [ ] Probar en el iPhone.
+- [x] Service worker + registro.
+- [x] Claves VAPID y tabla de suscripciones.
+- [x] Preferencias en Perfil.
+- [x] Lógica de qué avisar + tests.
+- [x] Tarea programada + endpoint de envío.
+- [ ] Probar en el iPhone.  <!-- pendiente: lo prueba el usuario -->
+
+## Desvíos
+
+- **Programación**: Vercel Schedules con destino `path` (`/api/avisos`, GET cada 15 min) protegido con `CRON_SECRET`, en vez de destino `function`. Con App Router, la ruta de salida de la función no es segura de adivinar y un error rompe el deploy. En Hobby el jitter es de hasta 15 min, así que un aviso puede llegar hasta unos 15–30 min después de su hora.
+- **Ventana de 2 h**: si el programador se atrasa más de 2 h desde la hora del aviso, ese aviso no se manda. `ultimo_envio` se marca antes de enviar, así que corridas solapadas no duplican.
+- **Peso**: fijo los lunes; solo se edita la hora. Si ya registraste peso ese día, no avisa.
+- **Botón "Probar"** en Perfil para mandarse un aviso al momento (útil en el iPhone).
+- **E2E**: Chromium headless deja las notificaciones denegadas, así que el test acepta también el estado "bloqueados". El push real se prueba en el iPhone.
+- `web-push` se importa con exports con nombre (el import por defecto falla con Turbopack).
