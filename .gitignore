@@ -43,3 +43,6 @@ next-env.d.ts
 !.env.example
 /test-results/
 /playwright-report/
+
+# sesión guardada por Playwright
+/tests/e2e/.auth/
