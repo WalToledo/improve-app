@@ -21,6 +21,6 @@ setup("sembrar usuario y loguearse", async ({ page, request, baseURL }) => {
   await page.getByLabel("Email").fill(USUARIO_TEST.email);
   await page.getByLabel("Contraseña").fill(USUARIO_TEST.password);
   await page.getByRole("button", { name: "Entrar" }).click();
-  await expect(page.getByText(`Hola, ${USUARIO_TEST.email}`)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Hoy" })).toBeVisible();
   await page.context().storageState({ path: SESION });
 });

@@ -34,7 +34,7 @@ test.describe("sin sesión", () => {
 
 test("con sesión se ve la home", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByText(`Hola, ${USUARIO_TEST.email}`)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Hoy" })).toBeVisible();
 });
 
 test.describe("logout", () => {

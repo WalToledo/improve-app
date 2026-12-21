@@ -9,3 +9,21 @@ const formato = new Intl.DateTimeFormat("en-CA", {
 export function fechaDelDia(instante: Date = new Date()): string {
   return formato.format(instante);
 }
+
+const formatoHora = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "America/Argentina/Buenos_Aires",
+  hour: "numeric",
+  hourCycle: "h23",
+});
+
+/** Hora argentina (0–23) del instante dado. */
+export function horaDelDia(instante: Date = new Date()): number {
+  return Number(formatoHora.format(instante));
+}
+
+/** Suma (o resta) días a una fecha YYYY-MM-DD. */
+export function sumarDias(fecha: string, dias: number): string {
+  const d = new Date(`${fecha}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + dias);
+  return d.toISOString().slice(0, 10);
+}
