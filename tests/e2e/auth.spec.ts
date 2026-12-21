@@ -41,11 +41,13 @@ test.describe("logout", () => {
   // Sesión propia: Salir borra la sesión en la DB y no queremos romper la compartida.
   test.use({ storageState: { cookies: [], origins: [] } });
 
-  test("Salir cierra la sesión y vuelve a /login", async ({ page }) => {
+  test("Salir desde Perfil cierra la sesión y vuelve a /login", async ({ page }) => {
     await page.goto("/login");
     await page.getByLabel("Email").fill(USUARIO_TEST.email);
     await page.getByLabel("Contraseña").fill(USUARIO_TEST.password);
     await page.getByRole("button", { name: "Entrar" }).click();
+    await expect(page).toHaveURL(/\/$/);
+    await page.goto("/perfil");
     await page.getByRole("button", { name: "Salir" }).click();
     await expect(page).toHaveURL(/\/login$/);
     await page.goto("/");
