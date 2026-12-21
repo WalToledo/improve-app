@@ -46,3 +46,18 @@ next-env.d.ts
 
 # sesión guardada por Playwright
 /tests/e2e/.auth/
+/blob-report/
+/playwright/.cache/
+
+# logs
+*.log
+
+# editores y sistema
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+Thumbs.db
+
+# configuración local de Claude Code (permisos de cada máquina)
+.claude/settings.local.json
