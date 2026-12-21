@@ -1,6 +1,6 @@
 # 002 — Auth
 
-**Estado**: en progreso
+**Estado**: hecha
 **Depende de**: 001
 
 ## Objetivo
@@ -68,4 +68,4 @@ Que solo yo pueda usar la app (y gastar mi cuota de Gemini): login con email y c
 - [x] Pantalla `/login`.
 - [x] Seed de usuario para E2E + helper de login en Playwright.
 - [x] Tests unitarios y E2E.
-- [ ] Crear mi cuenta en prod y cerrar el registro. (lo hace el usuario: `SIGNUP_ENABLED=true` → `/registro` → volver a `false`)
+- [x] Crear mi cuenta en prod y cerrar el registro. (lo hace el usuario: `SIGNUP_ENABLED=true` → `/registro` → volver a `false`)
