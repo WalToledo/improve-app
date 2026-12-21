@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Logo de Improve: plato con un brote. Fuente de todos los íconos (apple-icon, icon-*.png, favicon.ico). -->
+  <rect width="512" height="512" fill="#5a2a6b"/>
+  <g transform="translate(0 -34)">
+    <path d="M116 300 A140 140 0 0 0 396 300" fill="none" stroke="#ffffff" stroke-width="44" stroke-linecap="round"/>
+    <path d="M256 330 V215" stroke="#a9c35a" stroke-width="30" stroke-linecap="round"/>
+    <path d="M256 238 C256 180 214 150 160 150 C160 204 196 238 256 238 Z" fill="#a9c35a"/>
+    <path d="M256 214 C256 150 300 118 360 118 C360 180 318 214 256 214 Z" fill="#c8e07a"/>
+  </g>
+</svg>
