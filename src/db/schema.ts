@@ -1,4 +1,17 @@
-import { date, index, integer, numeric, pgEnum, pgTable, serial, text, timestamp, unique } from "drizzle-orm/pg-core";
+import {
+  boolean,
+  date,
+  index,
+  integer,
+  numeric,
+  pgEnum,
+  pgTable,
+  primaryKey,
+  serial,
+  text,
+  timestamp,
+  unique,
+} from "drizzle-orm/pg-core";
 import { user } from "./auth-schema";
 
 // Tablas de Better Auth (generadas con `npx auth generate`).
@@ -81,3 +94,31 @@ export const alimentoPropio = pgTable(
   },
   (t) => [unique("alimento_propio_usuario_nombre").on(t.userId, t.nombre)],
 );
+
+export const tipoAvisoEnum = pgEnum("tipo_aviso", ["desayuno", "almuerzo", "merienda", "cena", "peso", "resumen"]);
+
+/** Preferencias de cada aviso; si falta la fila se usan los valores por defecto. */
+export const aviso = pgTable(
+  "aviso",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    tipo: tipoAvisoEnum("tipo").notNull(),
+    activo: boolean("activo").notNull(),
+    hora: text("hora").notNull(), // "HH:MM", hora argentina
+    ultimoEnvio: date("ultimo_envio"),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.tipo] })],
+);
+
+export const suscripcionPush = pgTable("suscripcion_push", {
+  id: serial("id").primaryKey(),
+  userId: text("user_id")
+    .notNull()
+    .references(() => user.id, { onDelete: "cascade" }),
+  endpoint: text("endpoint").notNull().unique(),
+  p256dh: text("p256dh").notNull(),
+  auth: text("auth").notNull(),
+  creadoEn: timestamp("creado_en").defaultNow().notNull(),
+});
