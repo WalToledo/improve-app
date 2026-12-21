@@ -1,6 +1,6 @@
 # 004 — Registro diario
 
-**Estado**: pendiente
+**Estado**: hecha
 **Depende de**: 003
 
 ## Objetivo
@@ -84,10 +84,20 @@ Al confirmar ítems se hace upsert por nombre.
 
 ## Tareas
 
-- [ ] Tablas `registro` y `alimento_propio` + migración.
-- [ ] Funciones puras + tests.
-- [ ] Server actions: guardar ítems, editar, borrar (con sesión y chequeo de dueño).
-- [ ] Componente `RevisionItems`.
-- [ ] Pantalla Hoy con navegación por fecha.
-- [ ] Pantalla `/agregar` con pestañas vacías.
-- [ ] E2E.
+- [x] Tablas `registro` y `alimento_propio` + migración.
+- [x] Funciones puras + tests.
+- [x] Server actions: guardar ítems, editar, borrar (con sesión y chequeo de dueño).
+- [x] Componente `RevisionItems`.
+- [x] Pantalla Hoy con navegación por fecha.
+- [x] Pantalla `/agregar` con pestañas vacías.
+- [x] E2E.
+
+## Desvíos
+
+- `/agregar`: la pestaña **Texto** ya trae `RevisionItems` vacío para cargar a mano (fuente `texto`), así se puede guardar y probar el circuito antes de la 005; la 005 suma la descripción con IA arriba. Foto y Buscar muestran "muy pronto". La pestaña activa va en `?via=`.
+- Editar un ítem en Hoy abre una hoja (`<dialog>`) con gramos, comida y Borrar; no se editan nombre ni valores por 100 g ahí.
+- El "+" de la barra lleva la fecha que se está viendo; cada comida vacía tiene su propio "+ Agregar a …" con `fecha` y `comida`.
+- No se puede navegar a días futuros (la flecha → se apaga en hoy; una fecha futura en la URL cae en hoy).
+- Si una misma carga trae dos ítems con el mismo nombre, en Mis alimentos queda el último (cuenta un uso).
+- Se agregó un E2E extra: guardar dos veces el mismo alimento desde Agregar → aparece dos veces en el día y una sola vez en `alimento_propio` con `usos = 2`.
+- `Field` ahora tiene `w-full min-w-0` en el input (se desbordaba en filas angostas).

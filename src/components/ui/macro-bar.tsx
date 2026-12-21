@@ -9,7 +9,8 @@ export function MacroBar({ macro, consumido, meta }: { macro: keyof typeof color
       <div className="flex items-baseline justify-between text-sm">
         <span className="font-medium">{nombres[macro]}</span>
         <span className="text-muted">
-          <span className="num text-base text-ink">{Math.round(consumido)}</span> / {Math.round(meta)} g
+          <span className="num text-base text-ink">{Math.round(consumido)}</span>
+          {meta > 0 ? ` / ${Math.round(meta)} g` : " g"}
         </span>
       </div>
       <div

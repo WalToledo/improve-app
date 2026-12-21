@@ -30,7 +30,7 @@ App personal (PWA mobile-first) para registrar lo que como en el día y bajar de
 | 001 | [Setup](001-setup.md) | hecha |
 | 002 | [Auth](002-auth.md) | hecha |
 | 003 | [Perfil y meta](003-perfil-y-meta.md) | hecha |
-| 004 | [Registro diario](004-registro-diario.md) | pendiente |
+| 004 | [Registro diario](004-registro-diario.md) | hecha |
 | 005 | [Carga por texto](005-carga-por-texto.md) | pendiente |
 | 006 | [Escaneo de foto](006-escaneo-foto.md) | pendiente |
 | 007 | [Búsqueda de alimentos](007-busqueda-alimentos.md) | pendiente |
@@ -41,8 +41,8 @@ Texto va antes que foto a propósito: arma todo el circuito IA → revisión →
 
 - Producción: https://improve-app-roan.vercel.app (deploy automático en cada merge a `main`).
 - Repo: https://github.com/WalToledo/improve-app (privado).
-- Hechas: 000, 001, 002, 003. Falta probar todo en el iPhone real (PWA instalada).
-- Próxima: **004 — Registro diario** (pantalla Hoy).
+- Hechas: 000, 001, 002, 003, 004. Falta probar todo en el iPhone real (PWA instalada).
+- Próxima: **005 — Carga por texto** (IA sobre el `RevisionItems` de la pestaña Texto).
 
 ## Futuras (sin detallar)
 
