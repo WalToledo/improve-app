@@ -22,6 +22,13 @@ Te paso lo que comí, escrito en lenguaje natural.
 - Los valores por 100 g son del alimento tal como se come (cocido, frito, con su preparación).
 - Si el texto no describe comida o bebida, devolvé items vacío.`;
 
+const PROMPT_FOTO = `${PROMPT}
+Te paso una foto de lo que voy a comer.
+- Separá cada alimento que se ve en un ítem ("milanesa con puré" son dos ítems).
+- Estimá los gramos de lo que se ve, usando referencias de tamaño: el plato, los cubiertos, la mano, el vaso.
+- Los valores por 100 g son del alimento tal como se ve (cocido, frito, con su preparación).
+- Si la foto no muestra comida o bebida, devolvé items vacío.`;
+
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 const schema = z.toJSONSchema(RespuestaIA);
 
@@ -58,5 +65,5 @@ function generarCon(modelo: string, contents: unknown): Promise<ResultadoAnalisi
 export const geminiAnalyzer: FoodAnalyzer = {
   analizarTexto: (texto) => generar([{ text: PROMPT_TEXTO }, { text: texto }]),
   analizarImagen: ({ data, mimeType }) =>
-    generar([{ text: PROMPT }, { inlineData: { data: data.toString("base64"), mimeType } }]),
+    generar([{ text: PROMPT_FOTO }, { inlineData: { data: data.toString("base64"), mimeType } }]),
 };
