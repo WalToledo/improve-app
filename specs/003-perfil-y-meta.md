@@ -1,6 +1,6 @@
 # 003 — Perfil y meta
 
-**Estado**: en progreso
+**Estado**: hecha (falta verificar en iPhone)
 **Depende de**: 002
 
 ## Objetivo

@@ -1,6 +1,6 @@
 # 000 — Design system
 
-**Estado**: en progreso
+**Estado**: hecha (falta verificar en iPhone)
 **Depende de**: 001
 
 ## Objetivo

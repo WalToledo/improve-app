@@ -1,6 +1,6 @@
 # 001 — Setup del proyecto
 
-**Estado**: en progreso
+**Estado**: hecha (falta verificar en iPhone)
 **Depende de**: —
 
 ## Objetivo
@@ -51,7 +51,7 @@ tests/fixtures/     respuestas de IA e imágenes de prueba
 - `analizarImagen(imagen) → ResultadoAnalisis`
 - `ResultadoAnalisis` = lista de ítems `{ nombre, gramos, kcal100, proteina100, carbos100, grasa100 }` o error tipado (`no_es_comida`, `cuota`, `invalido`, `red`).
 - Se elige la implementación por `AI_PROVIDER`; el mock lee fixtures de `tests/fixtures/ai/`.
-- Modelo Gemini concreto (Flash del free tier) y SDK: verificar en docs al implementar.
+- SDK `@google/genai`. Modelo principal `gemini-3.5-flash-lite` y respaldo `gemini-3.1-flash-lite` (variables `GEMINI_MODEL` / `GEMINI_MODEL_FALLBACK`), timeout de 20 s por llamada. Si el principal falla por red, cuota o modelo retirado, se prueba el respaldo. `gemini-2.5-flash` ya no está disponible para keys nuevas.
 
 **Fecha del día**: `fechaDelDia(instante = ahora)` devuelve `YYYY-MM-DD` en `America/Argentina/Buenos_Aires` usando `Intl.DateTimeFormat`. Siempre se calcula en el servidor.
 
@@ -60,7 +60,7 @@ tests/fixtures/     respuestas de IA e imágenes de prueba
 ## Criterios de aceptación
 
 1. `npm run dev` levanta la app y la home renderiza en un viewport de celular.
-2. Desde Chrome Android la app se puede instalar y abre en modo standalone.
+2. Desde Safari en iPhone (Compartir → "Agregar a pantalla de inicio") la app se instala y abre en modo standalone.
 3. `npm run db:migrate` aplica migraciones contra `DATABASE_URL`.
 4. `npm test` corre Vitest y pasa.
 5. `npm run e2e` corre Playwright contra la DB de test con `AI_PROVIDER=mock`.
@@ -85,4 +85,4 @@ tests/fixtures/     respuestas de IA e imágenes de prueba
 - [x] Vitest configurado.
 - [x] Playwright configurado con DB de test y `AI_PROVIDER=mock`.
 - [x] Proyecto en Vercel con env vars; primer deploy.
-- [ ] Instalar la PWA en el celular y verificar.
+- [ ] Instalar la PWA en el iPhone (Safari) y verificar.
