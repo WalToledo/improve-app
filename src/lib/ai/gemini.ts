@@ -1,6 +1,6 @@
 import { GoogleGenAI } from "@google/genai";
 import { z } from "zod";
-import { parsearRespuesta } from "./parse";
+import { pedirConReintento } from "./parse";
 import { RespuestaIA, type FoodAnalyzer, type ResultadoAnalisis } from "./types";
 
 // Modelos del free tier: si el principal falla (caído, sin cuota, retirado), se prueba el de respaldo.
@@ -10,9 +10,17 @@ const MODELOS = [
 ];
 const TIMEOUT_MS = 20_000;
 
-const PROMPT = `Sos un nutricionista. Identificá cada alimento y estimá su porción en gramos
-y sus valores por cada 100 g (kcal, proteína, carbohidratos, grasa).
-Usá nombres en español rioplatense. Si no hay comida, devolvé items vacío.`;
+const PROMPT = `Sos un nutricionista que estima porciones de comida argentina.
+Identificá cada alimento y estimá su porción en gramos y sus valores por cada 100 g (kcal, proteína, carbohidratos, grasa).
+Usá nombres en español rioplatense, cortos. Si no hay comida, devolvé items vacío.`;
+
+const PROMPT_TEXTO = `${PROMPT}
+Te paso lo que comí, escrito en lenguaje natural.
+- Separalo en alimentos individuales ("milanesa con puré" son dos ítems).
+- Convertí unidades caseras a gramos estimados: "1 empanada", "un plato", "una taza", "una coca chica", "un puñado".
+- Si dice los gramos de un alimento, usalos tal cual para ese alimento ("200 g de milanesa con puré" = 200 g de milanesa, y el puré lo estimás aparte).
+- Los valores por 100 g son del alimento tal como se come (cocido, frito, con su preparación).
+- Si el texto no describe comida o bebida, devolvé items vacío.`;
 
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 const schema = z.toJSONSchema(RespuestaIA);
@@ -27,10 +35,8 @@ async function generar(contents: unknown): Promise<ResultadoAnalisis> {
   return { ok: false, error: "red" };
 }
 
-async function generarCon(modelo: string, contents: unknown): Promise<ResultadoAnalisis> {
-  // Un reintento si la respuesta no valida (spec 005).
-  for (let intento = 0; intento < 2; intento++) {
-    let texto: string | undefined;
+function generarCon(modelo: string, contents: unknown): Promise<ResultadoAnalisis> {
+  return pedirConReintento(async () => {
     try {
       const res = await ai.models.generateContent({
         model: modelo,
@@ -41,26 +47,16 @@ async function generarCon(modelo: string, contents: unknown): Promise<ResultadoA
           httpOptions: { timeout: TIMEOUT_MS },
         },
       });
-      texto = res.text;
+      return res.text;
     } catch (e) {
-      const status = (e as { status?: number }).status;
-      console.error(`gemini ${modelo} falló`, status);
-      return { ok: false, error: status === 429 ? "cuota" : "red" };
+      console.error(`gemini ${modelo} falló`, (e as { status?: number }).status);
+      throw e;
     }
-    let json: unknown;
-    try {
-      json = JSON.parse(texto ?? "");
-    } catch {
-      continue;
-    }
-    const r = parsearRespuesta(json);
-    if (r.ok || r.error !== "invalido") return r;
-  }
-  return { ok: false, error: "invalido" };
+  });
 }
 
 export const geminiAnalyzer: FoodAnalyzer = {
-  analizarTexto: (texto) => generar([{ text: PROMPT }, { text: texto }]),
+  analizarTexto: (texto) => generar([{ text: PROMPT_TEXTO }, { text: texto }]),
   analizarImagen: ({ data, mimeType }) =>
     generar([{ text: PROMPT }, { inlineData: { data: data.toString("base64"), mimeType } }]),
 };
