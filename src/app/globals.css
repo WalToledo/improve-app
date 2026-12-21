@@ -11,9 +11,9 @@
   --c-brand: #5a2a6b;
   --c-brand-ink: #ffffff;
   --c-brand-soft: #ece1f0;
-  --c-proteina: #c8432f;
+  --c-proteina: #66812a;
   --c-carbos: #c99206;
-  --c-grasa: #66812a;
+  --c-grasa: #c8432f;
   --c-ok: #2f7d4f;
   --c-error: #b3261e;
   --c-error-soft: #fbe9e7;
@@ -30,9 +30,9 @@
     --c-brand: #c99bdb;
     --c-brand-ink: #241a2b;
     --c-brand-soft: #3b2b45;
-    --c-proteina: #f07a66;
+    --c-proteina: #a9c35a;
     --c-carbos: #f2c14e;
-    --c-grasa: #a9c35a;
+    --c-grasa: #f07a66;
     --c-ok: #6fcf97;
     --c-error: #ff8a80;
     --c-error-soft: #3d1f22;
@@ -57,7 +57,7 @@
   --color-error: var(--c-error);
   --color-error-soft: var(--c-error-soft);
 
-  --font-sans: var(--font-bricolage);
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;
 
   /* Jerarquía de radios: tarjeta > control > chip. */
   --radius-card: 1.25rem;
@@ -75,7 +75,7 @@
   body {
     background: var(--c-bg);
     color: var(--c-ink);
-    font-family: var(--font-sans), system-ui, sans-serif;
+    font-family: var(--font-sans);
     font-optical-sizing: auto;
   }
 
@@ -104,9 +104,8 @@
   }
 }
 
-/* Números grandes: misma familia, angosta y pesada. */
+/* Números grandes: fuente del sistema (SF Pro en iPhone), pesada y con cifras tabulares. */
 @utility num {
-  font-variation-settings: "wdth" 75;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.01em;

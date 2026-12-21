@@ -1,12 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque } from "next/font/google";
 import "./globals.css";
-
-const bricolage = Bricolage_Grotesque({
-  variable: "--font-bricolage",
-  subsets: ["latin"],
-  axes: ["opsz", "wdth"],
-});
 
 export const metadata: Metadata = {
   title: "Improve",
@@ -28,7 +21,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es-AR" className={`${bricolage.variable} h-full antialiased`}>
+    <html lang="es-AR" className="h-full antialiased">
       <body className="flex min-h-dvh flex-col pt-safe">{children}</body>
     </html>
   );

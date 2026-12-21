@@ -21,7 +21,7 @@ Una identidad visual propia y un set chico de componentes que todas las pantalla
 
 ## Diseño
 
-**Dirección**: berenjena como color de marca sobre un fondo blanco lavanda frío; los macros toman el color del alimento que los representa (proteína = tomate/carne, carbohidratos = mostaza/trigo, grasas = oliva/palta). Lo memorable es el anillo de kcal con el número grande en tipografía angosta; todo lo demás es tranquilo.
+**Dirección**: berenjena como color de marca sobre un fondo blanco lavanda frío; los macros toman el color del alimento que los representa (proteína = verde, carbohidratos = mostaza/trigo, grasas = rojo). Lo memorable es el anillo de kcal con el número grande en negrita; todo lo demás es tranquilo.
 
 **Color** (`src/app/globals.css`, variables `--c-*`, expuestas a Tailwind como `bg-*`/`text-*`)
 
@@ -33,14 +33,14 @@ Una identidad visual propia y un set chico de componentes que todas las pantalla
 | `line` | `#e2dbe5` | `#3a2f41` | bordes |
 | `ink` / `muted` | `#241a2b` / `#6e6475` | `#f1ecf3` / `#a99fae` | texto |
 | `brand` = `kcal` | `#5a2a6b` | `#c99bdb` | acción principal, anillo de kcal |
-| `proteina` | `#c8432f` | `#f07a66` | macro proteína |
+| `proteina` | `#66812a` | `#a9c35a` | macro proteína |
 | `carbos` | `#c99206` | `#f2c14e` | macro carbohidratos |
-| `grasa` | `#66812a` | `#a9c35a` | macro grasas |
+| `grasa` | `#c8432f` | `#f07a66` | macro grasas |
 | `ok` / `error` | `#2f7d4f` / `#b3261e` | `#6fcf97` / `#ff8a80` | estados |
 
 Los colores de macros son fijos: el mismo macro tiene el mismo color en toda la app.
 
-**Tipografía**: una sola familia, Bricolage Grotesque (variable, ejes `opsz` y `wdth`) vía `next/font`. Los números grandes usan la utilidad `num` (ancho 75, peso 700, cifras tabulares). Escala: 60 px número · 30 px título de pantalla · 18 px sección · 16 px texto · 14 px secundario.
+**Tipografía**: la fuente del sistema (SF Pro en iPhone, Roboto en Android), sin descargas. Los números grandes usan la utilidad `num` (peso 700, cifras tabulares). Escala: 60 px número · 30 px título de pantalla · 18 px sección · 16 px texto · 14 px secundario.
 
 **Forma**: radios jerárquicos `rounded-card` (20 px) > `rounded-control` (14 px) > `rounded-full` (chips, FAB). Sin sombras salvo el FAB y los avisos.
 
