@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState, useTransition } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { borrarItem, editarItem } from "@/lib/registro/acciones";
@@ -10,44 +10,98 @@ import { COMIDAS, NOMBRE_COMIDA, macrosItem, type Comida, type Item } from "@/li
 
 const fmt = new Intl.NumberFormat("es-AR", { maximumFractionDigits: 0 });
 
-/** Título del día; tocarlo abre el selector de fecha nativo. */
+/** Título del día con "▾"; tocarlo abre el selector de fecha nativo. */
 export function SelectorFecha({ fecha, hoy, titulo }: { fecha: string; hoy: string; titulo: string }) {
   const router = useRouter();
   return (
-    <label className="pressable relative flex-1 text-center">
+    <label className="pressable relative flex items-center gap-1.5 self-start">
       <h1 className="text-3xl font-bold">{titulo}</h1>
+      <svg viewBox="0 0 24 24" className="size-5 text-muted" aria-hidden>
+        <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
       <input
         type="date"
         aria-label="Elegir fecha"
         value={fecha}
         max={hoy}
-        onChange={(e) => e.target.value && router.push(`/?fecha=${e.target.value}`)}
+        onChange={(e) => e.target.value && router.push(e.target.value === hoy ? "/" : `/?fecha=${e.target.value}`)}
         className="absolute inset-0 opacity-0"
       />
     </label>
   );
 }
 
-export function Flecha({ href, dir }: { href?: string; dir: "anterior" | "siguiente" }) {
-  const icono = (
-    <svg viewBox="0 0 24 24" className="size-6" aria-hidden>
-      <path
-        d={dir === "anterior" ? "M15 5l-7 7 7 7" : "M9 5l7 7-7 7"}
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-  const clase = "flex size-12 items-center justify-center rounded-full bg-surface";
-  const label = dir === "anterior" ? "Día anterior" : "Día siguiente";
-  if (!href) return <span aria-hidden className={`${clase} opacity-30`}>{icono}</span>;
+const INICIALES = ["L", "M", "M", "J", "V", "S", "D"];
+const NOMBRE_DIA = new Intl.DateTimeFormat("es-AR", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
+
+type TiraProps = { semanas: string[][]; fecha: string; hoy: string; conRegistro: string[] };
+
+/** Semanas (lunes a domingo) como páginas que se deslizan; la del día elegido queda a la vista. */
+export function TiraSemanal({ semanas, fecha, hoy, conRegistro }: TiraProps) {
+  const tira = useRef<HTMLDivElement>(null);
+  const elegida = semanas.findIndex((s) => s.includes(fecha));
+  // Semana a la vista: la actualiza el deslizamiento y se restaura si cambia el ancho (rotar el teléfono).
+  const pagina = useRef(elegida);
+  useLayoutEffect(() => {
+    pagina.current = elegida;
+    tira.current?.children[elegida]?.scrollIntoView({ block: "nearest", inline: "start" });
+  }, [elegida]);
+  useEffect(() => {
+    const el = tira.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => {
+      el.scrollLeft = pagina.current * el.clientWidth;
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const marcados = new Set(conRegistro);
+
   return (
-    <Link href={href} aria-label={label} className={`pressable ${clase}`}>
-      {icono}
-    </Link>
+    <nav
+      aria-label="Semana"
+      ref={tira}
+      onScroll={(e) => (pagina.current = Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}
+      className="-mx-5 flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none]">
+      {semanas.map((dias) => (
+        <ol key={dias[0]} className="grid w-full shrink-0 snap-start grid-cols-7 px-3">
+          {dias.map((d, i) => {
+            const futuro = d > hoy;
+            const contenido = (
+              <>
+                <span className="text-xs font-semibold text-muted">{INICIALES[i]}</span>
+                <span
+                  className={`num flex size-10 items-center justify-center rounded-full text-lg ${
+                    d === fecha ? "bg-brand text-brand-ink" : d === hoy ? "text-brand" : ""
+                  }`}
+                >
+                  {Number(d.slice(8))}
+                </span>
+                <span aria-hidden className={`size-1.5 rounded-full ${marcados.has(d) ? "bg-brand" : "bg-transparent"}`} />
+              </>
+            );
+            const clase = "flex flex-col items-center gap-1 py-1";
+            const nombre = `${NOMBRE_DIA.format(new Date(`${d}T00:00:00Z`))}${marcados.has(d) ? ", con comidas" : ""}`;
+            return (
+              <li key={d}>
+                {futuro ? (
+                  <span aria-hidden className={`${clase} opacity-35`}>{contenido}</span>
+                ) : (
+                  <Link
+                    href={d === hoy ? "/" : `/?fecha=${d}`}
+                    aria-label={nombre}
+                    aria-current={d === fecha ? "date" : undefined}
+                    className={`pressable ${clase}`}
+                  >
+                    {contenido}
+                  </Link>
+                )}
+              </li>
+            );
+          })}
+        </ol>
+      ))}
+    </nav>
   );
 }
 
