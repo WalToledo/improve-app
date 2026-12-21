@@ -1,0 +1,10 @@
+# Postgres local para los tests E2E (DB separada de Neon).
+services:
+  db-test:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: improve
+      POSTGRES_PASSWORD: improve
+      POSTGRES_DB: improve_test
+    ports:
+      - "5433:5432"
