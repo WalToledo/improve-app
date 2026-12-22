@@ -67,6 +67,7 @@ test.describe("sin sesión", () => {
   test("los endpoints devuelven 401", async ({ request }) => {
     expect((await request.get("/api/alimentos/buscar?q=leche")).status()).toBe(401);
     expect((await request.get("/api/alimentos/propios?q=leche")).status()).toBe(401);
+    expect((await request.post("/api/analizar/porciones")).status()).toBe(401);
   });
 });
 
@@ -133,4 +134,35 @@ test("editar: renombrar, pasar a Mis recetas, nombre repetido y borrar", async (
   } finally {
     await sql`delete from alimento_propio where nombre like 'rec %'`;
   }
+});
+
+test("cantidades con foto: la IA solo completa los gramos de lo elegido", async ({ page }) => {
+  for (const nombre of ["porc fideos con tuco", "porc queso ausente"])
+    await sql`
+      insert into alimento_propio (user_id, nombre, kcal_100, proteina_100, carbos_100, grasa_100, gramos_habituales)
+      select id, ${nombre}, 160, 6, 28, 3, 80 from "user" where email = ${USUARIO_TEST.email}`;
+  try {
+    await page.goto("/agregar?via=buscar");
+    await page.getByRole("checkbox", { name: /porc fideos con tuco/i }).check();
+    await page.getByRole("checkbox", { name: /porc queso ausente/i }).check();
+    await page.getByRole("button", { name: "Revisar (2)" }).click();
+
+    // El mock devuelve 150 g de cada uno, salvo lo que tiene "ausente" en el nombre.
+    await page.getByLabel("Foto del plato").setInputFiles("tests/fixtures/plato.jpg");
+    await expect(page.getByRole("region", { name: "Revisión" }).getByRole("alert")).toHaveText(/No vi en la foto: porc queso ausente/);
+    const filas = page.getByRole("list", { name: "Ítems a guardar" }).getByRole("listitem");
+    await expect(filas).toHaveCount(2);
+    await expect(filas.nth(0).getByLabel("Alimento")).toHaveValue("porc fideos con tuco");
+    await expect(filas.nth(0).getByLabel("Gramos")).toHaveValue("150");
+    await expect(filas.nth(0).getByLabel("Kcal")).toHaveValue("160");
+    await expect(filas.nth(1).getByLabel("Gramos")).toHaveValue("80");
+  } finally {
+    await sql`delete from alimento_propio where nombre like 'porc %'`;
+  }
+});
+
+test("el endpoint de porciones valida los alimentos", async ({ request }) => {
+  const imagen = { name: "plato.jpg", mimeType: "image/jpeg", buffer: await import("node:fs/promises").then((f) => f.readFile("tests/fixtures/plato.jpg")) };
+  const sinAlimentos = await request.post("/api/analizar/porciones", { multipart: { imagen, alimentos: "[]" } });
+  expect(sinAlimentos.status()).toBe(400);
 });
