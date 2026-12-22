@@ -1,6 +1,6 @@
 # 011 — Ejercicio extra
 
-**Estado**: pendiente
+**Estado**: hecha
 **Depende de**: 003, 004, 010
 
 ## Objetivo
@@ -39,8 +39,22 @@ Registrar el ejercicio que no es la rutina habitual (ya contada en el nivel de a
 
 ## Tareas
 
-- [ ] Tabla + migración.
-- [ ] Cálculo y ajuste de meta + tests.
-- [ ] Endpoint con IA (mock) + prompt con MET.
-- [ ] Sección Ejercicio en Hoy + carga y edición.
-- [ ] E2E, capturas y prueba con Gemini real.
+- [x] Tabla + migración.
+- [x] Cálculo y ajuste de meta + tests.
+- [x] Endpoint con IA (mock) + prompt con MET.
+- [x] Sección Ejercicio en Hoy + carga y edición.
+- [x] E2E, capturas y prueba con Gemini real.
+
+## Desvíos
+
+- **Pantalla aparte** `/ejercicio`, a la que se llega desde "+ Agregar ejercicio" en Hoy. No es una pestaña de Agregar.
+- **Varias actividades** en un texto ("1 h de bici y media de pesas"): una fila por cada una.
+- **Kcal y minutos**: al cambiar los minutos, las kcal se recalculan con el MET (y en la edición desde Hoy se escalan en proporción). Si se tocan las kcal, quedan como "a mano".
+- **Peso**: el endpoint analiza primero y después pide el peso; si no hay peso registrado, avisa que hay que registrarlo en Perfil.
+- **Gemini real** (con 95,5 kg):
+  - correr tranqui 2 h: MET 7, 1.337 kcal;
+  - bici fuerte 1 h: MET 10; pesas 30 min: MET 5;
+  - fútbol: MET 10;
+  - "fui al cine": no lo toma como ejercicio.
+- **Meta**: el anillo muestra "de 2.440 + 669 kcal" con el extra en verde, y los carbohidratos suben con el extra ÷ 4.
+- **E2E**: la pantalla usa una respuesta fija del endpoint; sembrar peso o perfil rompería perfil.spec, que espera arrancar sin perfil.
