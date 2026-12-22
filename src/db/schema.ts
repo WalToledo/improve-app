@@ -123,3 +123,21 @@ export const suscripcionPush = pgTable("suscripcion_push", {
   auth: text("auth").notNull(),
   creadoEn: timestamp("creado_en").defaultNow().notNull(),
 });
+
+/** Ejercicio extra (fuera de la rutina ya contada en el nivel de actividad). */
+export const ejercicio = pgTable(
+  "ejercicio",
+  {
+    id: serial("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    fecha: date("fecha").notNull(),
+    nombre: text("nombre").notNull(),
+    minutos: integer("minutos").notNull(),
+    met: num("met"), // null = kcal cargadas a mano (reloj, Strava)
+    kcal: integer("kcal").notNull(),
+    creadoEn: timestamp("creado_en").defaultNow().notNull(),
+  },
+  (t) => [index("ejercicio_usuario_fecha").on(t.userId, t.fecha)],
+);
