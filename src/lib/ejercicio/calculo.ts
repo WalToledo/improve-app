@@ -1,13 +1,13 @@
 /** Parte de las kcal quemadas que se suma a la meta: las estimaciones suelen inflarse y el objetivo es bajar. */
 export const FRACCION_META = 0.5;
 
-/** kcal = MET × peso (kg) × horas (Compendio de Actividad Física). */
+/** kcal netas = (MET − 1) × peso (kg) × horas: el MET 1 (estar quieto) ya está contado en la meta. */
 export function kcalEjercicio(
   met: number,
   kg: number,
   minutos: number,
 ): number {
-  return Math.round((met * kg * minutos) / 60);
+  return Math.round(((met - 1) * kg * minutos) / 60);
 }
 
 /** Meta del día con el ejercicio: suma la mitad de lo quemado, todo a carbohidratos. */
