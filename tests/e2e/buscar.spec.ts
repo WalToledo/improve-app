@@ -97,3 +97,40 @@ test("el corazón manda un alimento a Favoritos y lo saca", async ({ page }) => 
     await sql`delete from alimento_propio where nombre like 'fav%'`;
   }
 });
+
+test("editar: renombrar, pasar a Mis recetas, nombre repetido y borrar", async ({ page }) => {
+  for (const nombre of ["rec tortilla de avena", "rec otro"])
+    await sql`
+      insert into alimento_propio (user_id, nombre, kcal_100, proteina_100, carbos_100, grasa_100, gramos_habituales)
+      select id, ${nombre}, 250, 9, 30, 9, 80 from "user" where email = ${USUARIO_TEST.email}`;
+  try {
+    await page.goto("/agregar?via=buscar");
+    await page.getByRole("button", { name: "Editar rec tortilla de avena" }).click();
+    let panel = page.getByRole("dialog", { name: "Editar rec tortilla de avena" });
+    await panel.getByLabel("Nombre").fill("Rec Budín de mamá");
+    await panel.getByLabel(/Es una receta/).check();
+    await panel.getByRole("button", { name: "Guardar cambios" }).click();
+    const recetas = page.getByRole("region", { name: "Mis recetas" });
+    await expect(recetas.getByRole("checkbox", { name: /rec budín de mamá/i })).toBeVisible();
+
+    // Nombre repetido: avisa y no cambia nada.
+    await page.getByRole("button", { name: "Editar rec otro" }).click();
+    panel = page.getByRole("dialog", { name: "Editar rec otro" });
+    await panel.getByLabel("Nombre").fill("rec budín de mamá");
+    await panel.getByRole("button", { name: "Guardar cambios" }).click();
+    await expect(panel.getByRole("alert")).toHaveText("Ya tenés un alimento con ese nombre");
+    await panel.getByRole("button", { name: "Borrar" }).click();
+    await expect(page.getByRole("checkbox", { name: /rec otro/i })).toHaveCount(0);
+
+    await page.reload();
+    await expect(recetas.getByRole("checkbox", { name: /rec budín de mamá/i })).toBeVisible();
+    await page.getByRole("button", { name: "Editar rec budín de mamá" }).click();
+    panel = page.getByRole("dialog", { name: "Editar rec budín de mamá" });
+    await panel.getByLabel(/Es una receta/).uncheck();
+    await panel.getByRole("button", { name: "Guardar cambios" }).click();
+    await expect(page.getByRole("region", { name: "Mis alimentos" }).getByRole("checkbox", { name: /rec budín de mamá/i })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Mis recetas" })).toHaveCount(0);
+  } finally {
+    await sql`delete from alimento_propio where nombre like 'rec %'`;
+  }
+});

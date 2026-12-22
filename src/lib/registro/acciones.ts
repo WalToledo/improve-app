@@ -124,3 +124,53 @@ export async function marcarFavorito(id: number, favorito: boolean): Promise<Res
     .returning({ id: alimentoPropio.id });
   return res.length ? { ok: true } : { ok: false, error: "No encontré ese alimento" };
 }
+
+const EditarAlimento = z.object({
+  id: z.number().int(),
+  nombre: z
+    .string()
+    .trim()
+    .min(1, "Falta el nombre")
+    .max(80, "El nombre es muy largo"),
+  receta: z.boolean(),
+});
+
+/** Renombra un alimento propio o lo pasa a Mis recetas; lo ya registrado no cambia. */
+export async function editarAlimento(
+  datos: z.input<typeof EditarAlimento>,
+): Promise<Resultado> {
+  const userId = await usuarioId();
+  const r = EditarAlimento.safeParse(datos);
+  if (!r.success) return { ok: false, error: primerError(r.error) };
+  const nombre = normalizarNombre(r.data.nombre);
+  const [otro] = await db
+    .select({ id: alimentoPropio.id })
+    .from(alimentoPropio)
+    .where(
+      and(eq(alimentoPropio.userId, userId), eq(alimentoPropio.nombre, nombre)),
+    );
+  if (otro && otro.id !== r.data.id)
+    return { ok: false, error: "Ya tenés un alimento con ese nombre" };
+  const res = await db
+    .update(alimentoPropio)
+    .set({ nombre, receta: r.data.receta })
+    .where(
+      and(eq(alimentoPropio.id, r.data.id), eq(alimentoPropio.userId, userId)),
+    )
+    .returning({ id: alimentoPropio.id });
+  return res.length
+    ? { ok: true }
+    : { ok: false, error: "No encontré ese alimento" };
+}
+
+export async function borrarAlimento(id: number): Promise<Resultado> {
+  const userId = await usuarioId();
+  if (!Number.isInteger(id)) return { ok: false, error: "Alimento inválido" };
+  const res = await db
+    .delete(alimentoPropio)
+    .where(and(eq(alimentoPropio.id, id), eq(alimentoPropio.userId, userId)))
+    .returning({ id: alimentoPropio.id });
+  return res.length
+    ? { ok: true }
+    : { ok: false, error: "No encontré ese alimento" };
+}
