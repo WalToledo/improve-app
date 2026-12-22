@@ -1,7 +1,15 @@
 import { GoogleGenAI } from "@google/genai";
 import { z } from "zod";
 import { errorDeApi, pedirConReintento } from "./parse";
-import { RespuestaIA, type Archivo, type FoodAnalyzer, type ResultadoAnalisis, type ResultadoTranscripcion } from "./types";
+import {
+  RespuestaEjercicio,
+  RespuestaIA,
+  type Archivo,
+  type ResultadoEjercicio,
+  type FoodAnalyzer,
+  type ResultadoAnalisis,
+  type ResultadoTranscripcion,
+} from "./types";
 
 // Modelos del free tier: si el principal falla (caído, sin cuota, retirado), se prueba el de respaldo.
 const MODELOS = [
@@ -37,6 +45,13 @@ Te paso una o más fotos de lo que voy a comer y, a veces, una descripción mía
 const PROMPT_VOZ = `Transcribí este audio en español rioplatense, tal cual lo dice, sin agregar nada.
 Es alguien de Argentina contando qué comió o qué tiene una comida: usá las palabras de acá (budín, bizcochuelo, medialuna, factura, milanesa, tarta), no traduzcas ni cambies por sinónimos. Devolvé solo el texto transcripto; si no se entiende nada, devolvé vacío.`;
 
+const PROMPT_EJERCICIO = `Sos un profesional de educación física. Te paso el ejercicio que hice, en lenguaje natural.
+Para cada actividad devolvé: actividad (nombre corto en español rioplatense, ej: "Correr", "Fútbol", "Bici"), minutos y met.
+- El MET sale del Compendio de Actividad Física (Ainsworth), según la intensidad que se entienda ("tranqui", "fuerte", ritmo o velocidad). Si no dice intensidad, usá la moderada.
+- Convertí la duración a minutos ("2 horas" = 120, "media hora" = 30). Si no dice duración, estimá una típica.
+- Si son varias actividades, una entrada por cada una.
+- Si el texto no describe actividad física, devolvé ejercicios vacío.`;
+
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 const schema = z.toJSONSchema(RespuestaIA);
 
@@ -50,7 +65,10 @@ async function generar(contents: unknown): Promise<ResultadoAnalisis> {
   return { ok: false, error: "red" };
 }
 
-function generarCon(modelo: string, contents: unknown): Promise<ResultadoAnalisis> {
+function generarCon(
+  modelo: string,
+  contents: unknown,
+): Promise<ResultadoAnalisis> {
   return pedirConReintento(async () => {
     try {
       const res = await ai.models.generateContent({
@@ -64,13 +82,18 @@ function generarCon(modelo: string, contents: unknown): Promise<ResultadoAnalisi
       });
       return res.text;
     } catch (e) {
-      console.error(`gemini ${modelo} falló`, (e as { status?: number }).status);
+      console.error(
+        `gemini ${modelo} falló`,
+        (e as { status?: number }).status,
+      );
       throw e;
     }
   });
 }
 
-const parte = ({ data, mimeType }: Archivo) => ({ inlineData: { data: data.toString("base64"), mimeType } });
+const parte = ({ data, mimeType }: Archivo) => ({
+  inlineData: { data: data.toString("base64"), mimeType },
+});
 
 async function transcribir(audio: Archivo): Promise<ResultadoTranscripcion> {
   let error: ResultadoTranscripcion = { ok: false, error: "red" };
@@ -82,11 +105,58 @@ async function transcribir(audio: Archivo): Promise<ResultadoTranscripcion> {
         config: { httpOptions: { timeout: TIMEOUT_MS } },
       });
       const texto = res.text?.trim() ?? "";
-      return texto ? { ok: true, texto: texto.slice(0, 500) } : { ok: false, error: "no_es_comida" };
+      return texto
+        ? { ok: true, texto: texto.slice(0, 500) }
+        : { ok: false, error: "no_es_comida" };
     } catch (e) {
-      console.error(`gemini ${modelo} transcripción falló`, (e as { status?: number }).status);
+      console.error(
+        `gemini ${modelo} transcripción falló`,
+        (e as { status?: number }).status,
+      );
       error = { ok: false, error: errorDeApi(e) };
     }
+  }
+  return error;
+}
+
+const schemaEjercicio = z.toJSONSchema(RespuestaEjercicio);
+
+async function analizarEjercicio(texto: string): Promise<ResultadoEjercicio> {
+  let error: ResultadoEjercicio = { ok: false, error: "red" };
+  for (const modelo of MODELOS) {
+    for (let intento = 0; intento < 2; intento++) {
+      try {
+        const res = await ai.models.generateContent({
+          model: modelo,
+          contents: [{ text: PROMPT_EJERCICIO }, { text: texto }],
+          config: {
+            responseMimeType: "application/json",
+            responseJsonSchema: schemaEjercicio,
+            httpOptions: { timeout: TIMEOUT_MS },
+          },
+        });
+        const r = RespuestaEjercicio.safeParse(JSON.parse(res.text ?? ""));
+        if (!r.success) {
+          error = { ok: false, error: "invalido" };
+          continue; // respuesta mala: un reintento con el mismo modelo
+        }
+        return r.data.ejercicios.length
+          ? { ok: true, ejercicios: r.data.ejercicios }
+          : { ok: false, error: "no_es_comida" };
+      } catch (e) {
+        if (e instanceof SyntaxError) {
+          error = { ok: false, error: "invalido" };
+          continue;
+        }
+        console.error(
+          `gemini ${modelo} ejercicio falló`,
+          (e as { status?: number }).status,
+        );
+        error = { ok: false, error: errorDeApi(e) };
+        break; // error de API: probar el modelo de respaldo
+      }
+    }
+    if (error.ok === false && error.error === "invalido") return error;
   }
   return error;
 }
@@ -100,4 +170,5 @@ export const geminiAnalyzer: FoodAnalyzer = {
       ...(descripcion ? [{ text: `Descripción: ${descripcion}` }] : []),
     ]),
   transcribir,
+  analizarEjercicio,
 };
