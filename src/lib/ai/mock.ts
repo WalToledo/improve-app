@@ -19,6 +19,11 @@ export const mockAnalyzer: FoodAnalyzer = {
   },
   // Con descripción simula una preparación casera dictada (un solo ítem).
   analizarFotos: ({ descripcion }) => fixture(descripcion ? "casero" : "imagen"),
+  // 150 g de cada uno; un nombre con "ausente" simula algo que no se ve en la foto.
+  estimarGramos: async ({ alimentos }) => ({
+    ok: true,
+    gramos: alimentos.map((a) => (a.nombre.includes("ausente") ? null : 150)),
+  }),
   analizarEjercicio: async (texto) =>
     texto.trim() === "no-ejercicio"
       ? { ok: false, error: "no_es_comida" }

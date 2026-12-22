@@ -1,10 +1,11 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import type { ItemPropuesto } from "@/lib/ai/types";
+import { comprimirImagen, FOTOS_MAX } from "@/lib/imagen";
 import { guardarItems, type Fuente } from "@/lib/registro/acciones";
 import { COMIDAS, NOMBRE_COMIDA, macrosItem, totalesDia, type Comida } from "@/lib/registro/calculo";
 
@@ -54,10 +55,12 @@ type Props = {
   comida: Comida;
   /** Fuente de los ítems que no traen la suya (incluidos los agregados a mano). */
   fuente: Fuente;
+  /** Muestra "Calcular cantidades con foto": la IA solo completa los gramos de lo que ya está en la lista. */
+  cantidadPorFoto?: boolean;
 };
 
 /** Revisión editable de ítems antes de guardarlos. La usan texto, foto y búsqueda (005–007). */
-export function RevisionItems({ items, fecha, comida: comidaInicial, fuente }: Props) {
+export function RevisionItems({ items, fecha, comida: comidaInicial, fuente, cantidadPorFoto }: Props) {
   const router = useRouter();
   const [filas, setFilas] = useState(() => (items.length ? items.map(fila) : [fila()]));
   const [comida, setComida] = useState(comidaInicial);
@@ -81,6 +84,14 @@ export function RevisionItems({ items, fecha, comida: comidaInicial, fuente }: P
 
   return (
     <div className="flex flex-col gap-4">
+      {cantidadPorFoto && (
+        <CantidadPorFoto
+          filas={filas}
+          onGramos={(gramos) =>
+            setFilas((fs) => fs.map((f) => (gramos.has(f.clave) ? { ...f, gramos: aTexto(gramos.get(f.clave)!) } : f)))
+          }
+        />
+      )}
       <ul aria-label="Ítems a guardar" className="flex flex-col gap-3">
         {filas.map((f, n) => {
           const m = macrosItem(numeros(f));
@@ -172,6 +183,78 @@ export function RevisionItems({ items, fecha, comida: comidaInicial, fuente }: P
       <Button loading={guardando} onClick={guardar}>
         Guardar
       </Button>
+    </div>
+  );
+}
+
+const ERRORES_FOTO: Record<string, string> = {
+  no_es_comida: "No encontré esos alimentos en la foto. Probá con otra.",
+  cuota: "Se agotó la cuota gratis de la IA por ahora. Poné los gramos a mano.",
+};
+
+/** Fotos del plato → gramos de cada fila con nombre, sin tocar nombres ni valores por 100 g. */
+function CantidadPorFoto({ filas, onGramos }: { filas: Fila[]; onGramos: (g: Map<number, number>) => void }) {
+  const input = useRef<HTMLInputElement>(null);
+  const [cargando, setCargando] = useState(false);
+  const [aviso, setAviso] = useState<{ error: boolean; texto: string }>();
+
+  const calcular = async (archivos: File[]) => {
+    const conNombre = filas.filter((f) => f.nombre.trim());
+    if (!archivos.length || !conNombre.length) return;
+    setCargando(true);
+    setAviso(undefined);
+    try {
+      const form = new FormData();
+      const blobs = await Promise.all(archivos.slice(0, FOTOS_MAX).map(comprimirImagen));
+      blobs.forEach((b, i) => form.append("imagen", b, `foto-${i + 1}.jpg`));
+      form.append("alimentos", JSON.stringify(conNombre.map((f) => ({ nombre: f.nombre.trim(), kcal100: numeros(f).kcal100 }))));
+      const res = await fetch("/api/analizar/porciones", { method: "POST", body: form });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok)
+        return setAviso({
+          error: true,
+          texto: res.status === 400 ? json.error : (ERRORES_FOTO[json.error] ?? "No pude calcularlo. Probá de nuevo."),
+        });
+      const gramos = new Map<number, number>();
+      const faltan: string[] = [];
+      conNombre.forEach((f, i) => (json.gramos[i] != null ? gramos.set(f.clave, json.gramos[i]) : faltan.push(f.nombre.trim())));
+      onGramos(gramos);
+      setAviso(
+        faltan.length
+          ? { error: true, texto: `No vi en la foto: ${faltan.join(", ")}. Dejé los gramos que tenía.` }
+          : { error: false, texto: "Listo: completé los gramos con la foto. Revisalos antes de guardar." },
+      );
+    } catch {
+      setAviso({ error: true, texto: "No pude calcularlo. Probá de nuevo." });
+    } finally {
+      setCargando(false);
+    }
+  };
+
+  return (
+    <div className="flex flex-col gap-2 rounded-card bg-surface p-4">
+      {/* Sin capture: en iPhone ofrece sacar la foto o elegirla de la galería. */}
+      <input
+        ref={input}
+        type="file"
+        accept="image/*"
+        multiple
+        hidden
+        aria-label="Foto del plato"
+        onChange={(e) => {
+          calcular(Array.from(e.target.files ?? []));
+          e.target.value = "";
+        }}
+      />
+      <Button variant="secondary" type="button" loading={cargando} onClick={() => input.current?.click()}>
+        {cargando ? "Calculando…" : "Calcular cantidades con foto"}
+      </Button>
+      <p className="text-sm text-muted">Sacala de arriba, con un tenedor o tu mano al lado para que se vea el tamaño.</p>
+      {aviso && (
+        <p role={aviso.error ? "alert" : "status"} className={`text-sm ${aviso.error ? "text-error" : "text-ok"}`}>
+          {aviso.texto}
+        </p>
+      )}
     </div>
   );
 }

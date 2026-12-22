@@ -71,6 +71,7 @@ type RevisionProps = {
   fecha: string;
   comida: Comida;
   fuente: Fuente;
+  cantidadPorFoto?: boolean;
 };
 
 export function Revision({ revision, ...props }: RevisionProps) {
