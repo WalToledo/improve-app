@@ -113,3 +113,14 @@ export async function borrarItem(id: number): Promise<Resultado> {
   refresh();
   return { ok: true };
 }
+
+export async function marcarFavorito(id: number, favorito: boolean): Promise<Resultado> {
+  const userId = await usuarioId();
+  if (!Number.isInteger(id) || typeof favorito !== "boolean") return { ok: false, error: "Datos inválidos" };
+  const res = await db
+    .update(alimentoPropio)
+    .set({ favorito })
+    .where(and(eq(alimentoPropio.id, id), eq(alimentoPropio.userId, userId)))
+    .returning({ id: alimentoPropio.id });
+  return res.length ? { ok: true } : { ok: false, error: "No encontré ese alimento" };
+}
