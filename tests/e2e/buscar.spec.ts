@@ -38,7 +38,7 @@ test("elegir uno de Mis alimentos y uno de OFF → revisión → guardar con la 
   const off = page.getByRole("region", { name: "Open Food Facts" });
   await expect(off.getByText("Dato incompleto")).toBeVisible();
   await off.getByLabel(/zz granola/i).check();
-  await page.getByRole("region", { name: "Mis alimentos" }).getByLabel(/zz avena/i).check();
+  await page.getByRole("region", { name: "Mis alimentos" }).getByRole("checkbox", { name: /zz avena/i }).check();
   await page.getByRole("button", { name: "Revisar (2)" }).click();
 
   const items = page.getByRole("list", { name: "Ítems a guardar" }).getByRole("listitem");
@@ -68,4 +68,32 @@ test.describe("sin sesión", () => {
     expect((await request.get("/api/alimentos/buscar?q=leche")).status()).toBe(401);
     expect((await request.get("/api/alimentos/propios?q=leche")).status()).toBe(401);
   });
+});
+
+test("el corazón manda un alimento a Favoritos y lo saca", async ({ page }) => {
+  // Otro prefijo ("fav…") para no alterar la lista "zz…" del primer test.
+  await sql`delete from alimento_propio where nombre like 'fav%'`;
+  await sql`
+    insert into alimento_propio (user_id, nombre, kcal_100, proteina_100, carbos_100, grasa_100, gramos_habituales)
+    select id, 'fav budín de mamá', 280, 8, 38, 10, 90 from "user" where email = ${USUARIO_TEST.email}`;
+  try {
+    await page.goto("/agregar?via=buscar");
+    const favoritos = page.getByRole("region", { name: "Favoritos" });
+    await page.getByRole("button", { name: "Agregar fav budín de mamá a favoritos" }).click();
+    await expect(favoritos.getByText(/fav budín de mamá/i)).toBeVisible();
+
+    await page.reload();
+    await expect(favoritos.getByRole("button", { name: "Quitar fav budín de mamá de favoritos" })).toHaveAttribute("aria-pressed", "true");
+    await favoritos.getByRole("checkbox", { name: /fav budín de mamá/i }).check();
+    await page.getByRole("button", { name: "Revisar (1)" }).click();
+    await expect(page.getByRole("list", { name: "Ítems a guardar" }).getByLabel("Alimento")).toHaveValue(/fav budín de mamá/i);
+
+    await page.getByRole("button", { name: "← Volver a buscar" }).click();
+    await page.getByRole("button", { name: "Quitar fav budín de mamá de favoritos" }).click();
+    await page.reload();
+    await expect(page.getByRole("region", { name: "Mis alimentos" }).getByText(/fav budín de mamá/i)).toBeVisible();
+    await expect(page.getByRole("region", { name: "Favoritos" })).toHaveCount(0);
+  } finally {
+    await sql`delete from alimento_propio where nombre like 'fav%'`;
+  }
 });

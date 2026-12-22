@@ -1,0 +1,1 @@
+ALTER TABLE "alimento_propio" ADD COLUMN "favorito" boolean DEFAULT false NOT NULL;
