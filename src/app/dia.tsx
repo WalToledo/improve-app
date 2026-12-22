@@ -72,7 +72,7 @@ export function TiraSemanal({ semanas, fecha, hoy, conRegistro }: TiraProps) {
                 <span className="text-xs font-semibold text-muted">{INICIALES[i]}</span>
                 <span
                   className={`num flex size-10 items-center justify-center rounded-full text-lg ${
-                    d === fecha ? "bg-brand text-brand-ink" : d === hoy ? "text-brand" : ""
+                    d === fecha ? "bg-brand text-brand-ink" : d === hoy ? "text-brand" : futuro ? "font-normal text-muted" : ""
                   }`}
                 >
                   {Number(d.slice(8))}
@@ -85,7 +85,7 @@ export function TiraSemanal({ semanas, fecha, hoy, conRegistro }: TiraProps) {
             return (
               <li key={d}>
                 {futuro ? (
-                  <span aria-hidden className={`${clase} opacity-35`}>{contenido}</span>
+                  <span aria-hidden className={clase}>{contenido}</span>
                 ) : (
                   <Link
                     href={d === hoy ? "/" : `/?fecha=${d}`}

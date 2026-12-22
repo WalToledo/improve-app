@@ -48,13 +48,13 @@ Texto va antes que foto a propósito: arma todo el circuito IA → revisión →
 
 - Producción: https://improve-app-roan.vercel.app (deploy automático en cada merge a `main`).
 - Repo: https://github.com/WalToledo/improve-app (privado).
-- Hechas: 000–014. Avisos probados en el iPhone. Falta probar en el iPhone el micrófono y las varias fotos.
+- Hechas: 000–014, todas probadas en el iPhone.
 
 ## Futuras (sin detallar)
 
 - Escaneo de código de barras (Open Food Facts por EAN).
 - Gráficos de progreso (peso y kcal en el tiempo).
-- Recetas y comidas frecuentes (combos guardados).
+- Combos guardados (varias cosas de una comida frecuente en un toque).
 
 ## Flujo de trabajo
 
