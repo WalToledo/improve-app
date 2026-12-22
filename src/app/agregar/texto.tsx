@@ -4,6 +4,7 @@ import { useId, useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { Comida } from "@/lib/registro/calculo";
 import { AvisoError, Revision, useAnalisis } from "./analisis";
+import { Microfono } from "./microfono";
 
 type Props = { fecha: string; comida: Comida; buscarHref: string };
 
@@ -28,6 +29,7 @@ export function CargaTexto({ fecha, comida, buscarHref }: Props) {
           placeholder="Ej: 200 g de milanesa con puré y una coca chica"
           className="rounded-control border border-line bg-surface px-4 py-3 text-ink outline-none placeholder:text-muted/70 focus:border-brand"
         />
+        <Microfono onTexto={(t) => setTexto((v) => [v.trim(), t].filter(Boolean).join(" ").slice(0, 500))} />
         {fallo && <AvisoError fallo={fallo} buscarHref={buscarHref} />}
         <Button
           variant={revision ? "secondary" : "primary"}

@@ -16,6 +16,22 @@ export function validarImagen(archivo: unknown): string | null {
   return null;
 }
 
+export const FOTOS_MAX = 4;
+export const DESCRIPCION_MAX = 500;
+
+/** Valida el pedido de análisis de fotos (FormData: `imagen` repetido, `descripcion` opcional). */
+export function validarFotos(imagenes: unknown[], descripcion: unknown): string | null {
+  if (imagenes.length === 0) return "Falta la imagen";
+  if (imagenes.length > FOTOS_MAX) return `Hasta ${FOTOS_MAX} fotos por análisis`;
+  for (const i of imagenes) {
+    const error = validarImagen(i);
+    if (error) return error;
+  }
+  if (descripcion != null && (typeof descripcion !== "string" || descripcion.length > DESCRIPCION_MAX))
+    return `La descripción tiene que tener hasta ${DESCRIPCION_MAX} caracteres`;
+  return null;
+}
+
 /** Solo navegador: achica a lado mayor 1024 px y exporta JPEG 0,8. */
 export async function comprimirImagen(archivo: File): Promise<Blob> {
   const url = URL.createObjectURL(archivo);

@@ -11,8 +11,11 @@ describe("mockAnalyzer", () => {
     expect(await mockAnalyzer.analizarTexto("no-comida")).toEqual({ ok: false, error: "no_es_comida" });
   });
   it("devuelve el fixture de imagen", async () => {
-    const r = await mockAnalyzer.analizarImagen({ data: Buffer.from(""), mimeType: "image/jpeg" });
+    const imagenes = [{ data: Buffer.from(""), mimeType: "image/jpeg" }];
+    const r = await mockAnalyzer.analizarFotos({ imagenes });
     expect(r.ok && r.items[0].nombre).toBe("Empanada de carne");
+    const casero = await mockAnalyzer.analizarFotos({ imagenes, descripcion: "budín" });
+    expect(casero.ok && casero.items).toHaveLength(1);
   });
 });
 

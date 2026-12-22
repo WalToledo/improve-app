@@ -49,7 +49,7 @@ Recordatorios en el celular para no olvidarme de cargar las comidas ni de pesarm
 - [x] Preferencias en Perfil.
 - [x] Lógica de qué avisar + tests.
 - [x] Tarea programada + endpoint de envío.
-- [ ] Probar en el iPhone.  <!-- pendiente: lo prueba el usuario -->
+- [x] Probar en el iPhone.  <!-- pendiente: lo prueba el usuario -->
 
 ## Desvíos
 

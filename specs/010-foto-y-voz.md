@@ -1,6 +1,6 @@
 # 010 — Foto + voz
 
-**Estado**: pendiente
+**Estado**: hecha
 **Depende de**: 005, 006
 
 ## Objetivo
@@ -46,9 +46,23 @@ Registrar comidas caseras o muy específicas (un bizcochuelo de avena y frutos r
 
 ## Tareas
 
-- [ ] Endpoint de transcripción + mock.
-- [ ] Botón 🎤 reutilizable (Foto y Texto).
-- [ ] Descripción en el análisis de foto + prompt.
-- [ ] Revisión con valores visibles.
-- [ ] Tests y capturas claro/oscuro.
-- [ ] Probar en el iPhone.
+- [x] Endpoint de transcripción + mock.
+- [x] Botón 🎤 reutilizable (Foto y Texto).
+- [x] Descripción en el análisis de foto + prompt.
+- [x] Varias fotos (hasta 4) en un mismo análisis.
+- [x] Revisión con valores visibles.
+- [x] Tests y capturas claro/oscuro.
+- [ ] Probar en el iPhone (lo prueba el usuario).
+
+## Desvíos
+
+- **Varias fotos** (pedido después de escribir la spec): hasta 4 por análisis. La galería admite selección múltiple; "Sumar foto" agrega desde la cámara; cada miniatura tiene su ✕. Van todas en un solo pedido (`imagen` repetido) y el prompt avisa que pueden mostrar lo mismo desde otro ángulo, para no contar dos veces.
+- **Regla receta / plato** en el prompt base, que aplica a texto y foto: una preparación mezclada o cocinada junta es un ítem con valores de la receta; lo que se come por separado va en ítems aparte.
+- **Probado con Gemini real**:
+  - un budín dictado con su receta dio 1 ítem;
+  - "huevos revueltos, tostada con manteca, café con leche" dio 3 ítems;
+  - dos fotos iguales no duplicaron nada;
+  - la descripción cambió el resultado (milanesa de pollo y puré de calabaza en vez de carne y papa).
+- **Transcripción**: con voz sintética, "budín" salía "muffin"; se agregó al prompt que respete el vocabulario argentino y quedó bien.
+- **Revisión**: "Valores por 100 g" ahora viene abierto, pero se puede cerrar. Se mantiene el desplegable.
+- El micrófono no aparece si el navegador no tiene `MediaRecorder`; el dictado del teclado sigue andando.

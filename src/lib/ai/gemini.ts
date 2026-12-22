@@ -1,7 +1,7 @@
 import { GoogleGenAI } from "@google/genai";
 import { z } from "zod";
-import { pedirConReintento } from "./parse";
-import { RespuestaIA, type FoodAnalyzer, type ResultadoAnalisis } from "./types";
+import { errorDeApi, pedirConReintento } from "./parse";
+import { RespuestaIA, type Archivo, type FoodAnalyzer, type ResultadoAnalisis, type ResultadoTranscripcion } from "./types";
 
 // Modelos del free tier: si el principal falla (caído, sin cuota, retirado), se prueba el de respaldo.
 const MODELOS = [
@@ -12,7 +12,10 @@ const TIMEOUT_MS = 20_000;
 
 const PROMPT = `Sos un nutricionista que estima porciones de comida argentina.
 Identificá cada alimento y estimá su porción en gramos y sus valores por cada 100 g (kcal, proteína, carbohidratos, grasa).
-Usá nombres en español rioplatense, cortos. Si no hay comida, devolvé items vacío.`;
+Usá nombres en español rioplatense, cortos. Si no hay comida, devolvé items vacío.
+- Una preparación cuyos ingredientes van mezclados o cocinados juntos (budín, torta, tarta, guiso, licuado, ensalada mixta, sándwich) es UN solo ítem, con los valores por 100 g de esa preparación. Ej: "budín de avena con huevo y frutos rojos" es un ítem, no huevo + avena + frutos rojos.
+- Alimentos que se comen por separado (huevos revueltos, una tostada, un café con leche) van cada uno en su ítem.
+- Si nombra los ingredientes de una preparación casera, usalos para calcular los valores por 100 g de la preparación; no los listes como ítems aparte.`;
 
 const PROMPT_TEXTO = `${PROMPT}
 Te paso lo que comí, escrito en lenguaje natural.
@@ -23,11 +26,16 @@ Te paso lo que comí, escrito en lenguaje natural.
 - Si el texto no describe comida o bebida, devolvé items vacío.`;
 
 const PROMPT_FOTO = `${PROMPT}
-Te paso una foto de lo que voy a comer.
-- Separá cada alimento que se ve en un ítem ("milanesa con puré" son dos ítems).
+Te paso una o más fotos de lo que voy a comer y, a veces, una descripción mía.
+- Todas las fotos son de la misma comida: pueden mostrar cosas distintas (el plato y la taza) o lo mismo desde otro ángulo. No cuentes dos veces lo que aparece en más de una foto.
+- Separá en ítems los alimentos que se ven separados ("milanesa con puré" son dos ítems).
+- Si hay descripción, manda para saber qué es y qué lleva (casero, ingredientes, sin azúcar); la foto, para estimar cuánto hay.
 - Estimá los gramos de lo que se ve, usando referencias de tamaño: el plato, los cubiertos, la mano, el vaso.
 - Los valores por 100 g son del alimento tal como se ve (cocido, frito, con su preparación).
-- Si la foto no muestra comida o bebida, devolvé items vacío.`;
+- Si ni las fotos ni la descripción muestran comida o bebida, devolvé items vacío.`;
+
+const PROMPT_VOZ = `Transcribí este audio en español rioplatense, tal cual lo dice, sin agregar nada.
+Es alguien de Argentina contando qué comió o qué tiene una comida: usá las palabras de acá (budín, bizcochuelo, medialuna, factura, milanesa, tarta), no traduzcas ni cambies por sinónimos. Devolvé solo el texto transcripto; si no se entiende nada, devolvé vacío.`;
 
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 const schema = z.toJSONSchema(RespuestaIA);
@@ -62,8 +70,34 @@ function generarCon(modelo: string, contents: unknown): Promise<ResultadoAnalisi
   });
 }
 
+const parte = ({ data, mimeType }: Archivo) => ({ inlineData: { data: data.toString("base64"), mimeType } });
+
+async function transcribir(audio: Archivo): Promise<ResultadoTranscripcion> {
+  let error: ResultadoTranscripcion = { ok: false, error: "red" };
+  for (const modelo of MODELOS) {
+    try {
+      const res = await ai.models.generateContent({
+        model: modelo,
+        contents: [{ text: PROMPT_VOZ }, parte(audio)],
+        config: { httpOptions: { timeout: TIMEOUT_MS } },
+      });
+      const texto = res.text?.trim() ?? "";
+      return texto ? { ok: true, texto: texto.slice(0, 500) } : { ok: false, error: "no_es_comida" };
+    } catch (e) {
+      console.error(`gemini ${modelo} transcripción falló`, (e as { status?: number }).status);
+      error = { ok: false, error: errorDeApi(e) };
+    }
+  }
+  return error;
+}
+
 export const geminiAnalyzer: FoodAnalyzer = {
   analizarTexto: (texto) => generar([{ text: PROMPT_TEXTO }, { text: texto }]),
-  analizarImagen: ({ data, mimeType }) =>
-    generar([{ text: PROMPT_FOTO }, { inlineData: { data: data.toString("base64"), mimeType } }]),
+  analizarFotos: ({ imagenes, descripcion }) =>
+    generar([
+      { text: PROMPT_FOTO },
+      ...imagenes.map(parte),
+      ...(descripcion ? [{ text: `Descripción: ${descripcion}` }] : []),
+    ]),
+  transcribir,
 };
