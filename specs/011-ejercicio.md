@@ -58,3 +58,8 @@ Registrar el ejercicio que no es la rutina habitual (ya contada en el nivel de a
   - "fui al cine": no lo toma como ejercicio.
 - **Meta**: el anillo muestra "de 2.440 + 669 kcal" con el extra en verde, y los carbohidratos suben con el extra ÷ 4.
 - **E2E**: la pantalla usa una respuesta fija del endpoint; sembrar peso o perfil rompería perfil.spec, que espera arrancar sin perfil.
+- **Ajuste posterior** (kcal netas):
+  - La fórmula ahora es (MET − 1) × kg × horas, porque el MET 1 (estar quieto) ya está en la meta.
+  - Los deportes se toman como recreativos salvo que digan "torneo" o "competitivo"; el prompt trae MET de referencia.
+  - Un partido de fútbol 5 sin duración se toma como 60 minutos.
+  - Fútbol 5 de una hora con 95,5 kg: antes 955 kcal, ahora 573.

@@ -48,7 +48,8 @@ Es alguien de Argentina contando qué comió o qué tiene una comida: usá las p
 const PROMPT_EJERCICIO = `Sos un profesional de educación física. Te paso el ejercicio que hice, en lenguaje natural.
 Para cada actividad devolvé: actividad (nombre corto en español rioplatense, ej: "Correr", "Fútbol", "Bici"), minutos y met.
 - El MET sale del Compendio de Actividad Física (Ainsworth), según la intensidad que se entienda ("tranqui", "fuerte", ritmo o velocidad). Si no dice intensidad, usá la moderada.
-- Convertí la duración a minutos ("2 horas" = 120, "media hora" = 30). Si no dice duración, estimá una típica.
+- Los deportes son recreativos salvo que diga "competitivo", "torneo" u "oficial". Fútbol 5 con amigos es recreativo. Referencias del Compendio: fútbol recreativo 7, fútbol competitivo 10; pádel 6; tenis 7; básquet recreativo 6.5.
+- Convertí la duración a minutos ("2 horas" = 120, "media hora" = 30). Si no dice duración, estimá una típica (un partido de fútbol 5 o de pádel: 60 minutos).
 - Si son varias actividades, una entrada por cada una.
 - Si el texto no describe actividad física, devolvé ejercicios vacío.`;
 

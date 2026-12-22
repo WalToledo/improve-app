@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import { kcalEjercicio, metaConEjercicio } from "@/lib/ejercicio/calculo";
 
 describe("kcalEjercicio", () => {
-  it("MET × kg × horas", () => {
-    expect(kcalEjercicio(8, 95.5, 120)).toBe(1528);
-    expect(kcalEjercicio(7, 70, 30)).toBe(245);
+  it("netas: (MET − 1) × kg × horas", () => {
+    expect(kcalEjercicio(8, 95.5, 120)).toBe(1337);
+    expect(kcalEjercicio(7, 70, 30)).toBe(210);
   });
 });
 
