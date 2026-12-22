@@ -1,11 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import type { ItemRevision } from "@/components/revision-items";
 import { Button } from "@/components/ui/button";
+import { Field } from "@/components/ui/field";
 import type { ItemOff } from "@/lib/off";
-import { marcarFavorito } from "@/lib/registro/acciones";
-import type { Comida } from "@/lib/registro/calculo";
+import {
+  borrarAlimento,
+  editarAlimento,
+  marcarFavorito,
+} from "@/lib/registro/acciones";
+import { normalizarNombre, type Comida } from "@/lib/registro/calculo";
 import { Revision } from "./analisis";
 
 type Resultado = ItemRevision & {
@@ -13,6 +18,7 @@ type Resultado = ItemRevision & {
   incompleto?: boolean;
   id?: number;
   favorito?: boolean;
+  receta?: boolean;
 };
 /** Última respuesta de OFF y para qué búsqueda era: si `q` cambió, se está cargando. */
 type Off = { q: string; disponible: boolean; items: Resultado[] };
@@ -58,7 +64,13 @@ export function CargaBuscar({ fecha, comida }: Props) {
     })
       .then((r) => r.json())
       .then(
-        (j: { items: (ItemRevision & { id: number; favorito: boolean })[] }) =>
+        (j: {
+          items: (ItemRevision & {
+            id: number;
+            favorito: boolean;
+            receta: boolean;
+          })[];
+        }) =>
           setPropios(
             j.items.map((i) => ({
               ...i,
@@ -117,6 +129,22 @@ export function CargaBuscar({ fecha, comida }: Props) {
       .catch(() => poner(!favorito));
   };
 
+  /** Tras editar o borrar: actualiza la lista y lo elegido sin volver a pedir. */
+  const aplicar = (clave: string, cambio: Partial<Resultado> | null) => {
+    const cambiar = (r: Resultado) => (cambio ? { ...r, ...cambio } : null);
+    setPropios((ps) =>
+      ps.flatMap((p) => (p.clave === clave ? (cambiar(p) ?? []) : p)),
+    );
+    setElegidos((m) => {
+      if (!m.has(clave)) return m;
+      const n = new Map(m);
+      const r = cambiar(m.get(clave)!);
+      if (r) n.set(clave, r);
+      else n.delete(clave);
+      return n;
+    });
+  };
+
   if (revision)
     return (
       <div className="flex flex-col gap-4">
@@ -156,17 +184,20 @@ export function CargaBuscar({ fecha, comida }: Props) {
                 />
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="first-letter:uppercase">{r.nombre}</span>
-                  {r.incompleto && (
-                    <span className="text-xs text-muted">Dato incompleto</span>
-                  )}
-                </span>
-                <span className="shrink-0 text-sm text-muted">
-                  <span className="num text-base text-ink">
-                    {fmt.format(r.kcal100)}
-                  </span>{" "}
-                  kcal/100 g
+                  <span className="text-sm text-muted">
+                    <span className="num text-ink">
+                      {fmt.format(r.kcal100)}
+                    </span>{" "}
+                    kcal/100 g{r.incompleto && " · Dato incompleto"}
+                  </span>
                 </span>
               </label>
+              {r.id != null && (
+                <EditarAlimento
+                  item={r}
+                  onCambio={(c) => aplicar(r.clave, c)}
+                />
+              )}
               {r.id != null && (
                 <button
                   type="button"
@@ -177,7 +208,7 @@ export function CargaBuscar({ fecha, comida }: Props) {
                       ? `Quitar ${r.nombre} de favoritos`
                       : `Agregar ${r.nombre} a favoritos`
                   }
-                  className={`pressable -mr-2 flex size-11 shrink-0 items-center justify-center ${r.favorito ? "text-brand" : "text-muted"}`}
+                  className={`pressable -mr-2 -ml-1 flex size-11 shrink-0 items-center justify-center ${r.favorito ? "text-brand" : "text-muted"}`}
                 >
                   <svg
                     viewBox="0 0 24 24"
@@ -217,17 +248,25 @@ export function CargaBuscar({ fecha, comida }: Props) {
         />
       </label>
 
-      {/* Sin búsqueda: Favoritos arriba y el resto debajo; buscando, todo junto con los favoritos primero. */}
+      {/* Sin búsqueda: Favoritos, Mis recetas y el resto, sin repetir; buscando, todo junto con los favoritos primero. */}
       {!q &&
         propios.some((p) => p.favorito) &&
         lista(
           "Favoritos",
           propios.filter((p) => p.favorito),
         )}
-      {(q || !propios.length || propios.some((p) => !p.favorito)) &&
+      {!q &&
+        propios.some((p) => p.receta && !p.favorito) &&
+        lista(
+          "Mis recetas",
+          propios.filter((p) => p.receta && !p.favorito),
+        )}
+      {(q ||
+        !propios.length ||
+        propios.some((p) => !p.favorito && !p.receta)) &&
         lista(
           "Mis alimentos",
-          q ? propios : propios.filter((p) => !p.favorito),
+          q ? propios : propios.filter((p) => !p.favorito && !p.receta),
           q
             ? "No hay coincidencias en tus alimentos."
             : propios.length
@@ -259,5 +298,121 @@ export function CargaBuscar({ fecha, comida }: Props) {
         </div>
       )}
     </div>
+  );
+}
+
+/** Lápiz de un alimento propio: panel para renombrarlo, pasarlo a Mis recetas o borrarlo. */
+function EditarAlimento({
+  item,
+  onCambio,
+}: {
+  item: Resultado;
+  onCambio: (c: Partial<Resultado> | null) => void;
+}) {
+  const dialogo = useRef<HTMLDialogElement>(null);
+  const [nombre, setNombre] = useState("");
+  const [receta, setReceta] = useState(false);
+  const [error, setError] = useState<string>();
+  const [pendiente, empezar] = useTransition();
+
+  const abrir = () => {
+    setNombre(item.nombre);
+    setReceta(!!item.receta);
+    setError(undefined);
+    dialogo.current?.showModal();
+  };
+  const correr = (
+    accion: () => Promise<{ ok: boolean; error?: string }>,
+    cambio: Partial<Resultado> | null,
+  ) =>
+    empezar(async () => {
+      const r = await accion();
+      if (!r.ok) return setError(r.error);
+      dialogo.current?.close();
+      onCambio(cambio);
+    });
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={abrir}
+        aria-label={`Editar ${item.nombre}`}
+        className="pressable flex size-11 shrink-0 items-center justify-center text-muted"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          className="size-5"
+          aria-hidden
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z" />
+          <path d="m13.5 6.5 4 4" />
+        </svg>
+      </button>
+      <dialog
+        ref={dialogo}
+        aria-label={`Editar ${item.nombre}`}
+        className="mx-auto mt-auto mb-0 w-full max-w-md rounded-t-card bg-surface p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] text-ink backdrop:bg-black/40"
+      >
+        <div className="flex flex-col gap-4">
+          <h2 className="text-xl font-semibold">Editar alimento</h2>
+          <Field
+            label="Nombre"
+            value={nombre}
+            maxLength={80}
+            onChange={(e) => setNombre(e.target.value)}
+          />
+          <label className="flex min-h-12 cursor-pointer items-center gap-3">
+            <input
+              type="checkbox"
+              checked={receta}
+              onChange={(e) => setReceta(e.target.checked)}
+              className="size-5 shrink-0 accent-(--c-brand)"
+            />
+            <span className="flex flex-col">
+              <span>Es una receta</span>
+              <span className="text-sm text-muted">Aparece en Mis recetas</span>
+            </span>
+          </label>
+          {error && (
+            <p role="alert" className="text-sm text-error">
+              {error}
+            </p>
+          )}
+          <Button
+            loading={pendiente}
+            onClick={() =>
+              correr(() => editarAlimento({ id: item.id!, nombre, receta }), {
+                nombre: normalizarNombre(nombre),
+                receta,
+              })
+            }
+          >
+            Guardar cambios
+          </Button>
+          <div className="grid grid-cols-2 gap-3">
+            <Button
+              variant="secondary"
+              disabled={pendiente}
+              onClick={() => dialogo.current?.close()}
+            >
+              Cancelar
+            </Button>
+            <Button
+              variant="danger"
+              disabled={pendiente}
+              onClick={() => correr(() => borrarAlimento(item.id!), null)}
+            >
+              Borrar
+            </Button>
+          </div>
+        </div>
+      </dialog>
+    </>
   );
 }

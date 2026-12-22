@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import postgres from "postgres";
 import { fechaDelDia, sumarDias } from "../../src/lib/fecha";
-import { TEST_DATABASE_URL, USUARIO_TEST } from "./helpers";
+import { TEST_DATABASE_URL } from "./helpers";
 
 // Seis días atrás para no chocar con los otros specs. El mock propone "Correr · 120 min · MET 8".
 const fecha = sumarDias(fechaDelDia(), -6);
