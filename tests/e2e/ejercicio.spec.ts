@@ -8,7 +8,7 @@ const fecha = sumarDias(fechaDelDia(), -6);
 const sql = postgres(TEST_DATABASE_URL, { max: 1, onnotice: () => {} });
 
 // La pantalla usa una respuesta fija del endpoint (80 kg): sembrar peso o perfil acá rompería perfil.spec.
-const PROPUESTA = { kg: 80, items: [{ nombre: "Correr", minutos: 120, met: 8, kcal: 1280 }] };
+const PROPUESTA = { kg: 80, items: [{ nombre: "Correr", minutos: 120, met: 8, kcal: 1120 }] };
 
 test.beforeAll(async () => {
   await sql`delete from ejercicio where fecha = ${fecha}`;
@@ -28,18 +28,18 @@ test("texto → actividad con kcal por MET → guardar → suma a la meta → bo
   await expect(actividad.getByLabel("Actividad")).toHaveValue("Correr");
   await expect(actividad.getByLabel("Minutos")).toHaveValue("120");
   await expect(actividad.getByText(/Calculado con MET 8/)).toBeVisible();
-  await expect(actividad.getByLabel("Kcal quemadas")).toHaveValue("1280");
+  await expect(actividad.getByLabel("Kcal quemadas")).toHaveValue("1120");
 
-  // MET 8 × 80 kg × 1 h = 640.
+  // (MET 8 − 1) × 80 kg × 1 h = 560.
   await actividad.getByLabel("Minutos").fill("60");
-  await expect(actividad.getByLabel("Kcal quemadas")).toHaveValue("640");
-  await expect(page.getByLabel("Suma a la meta")).toHaveText("+320 kcal");
+  await expect(actividad.getByLabel("Kcal quemadas")).toHaveValue("560");
+  await expect(page.getByLabel("Suma a la meta")).toHaveText("+280 kcal");
   await page.getByRole("button", { name: "Guardar" }).click();
 
   await expect(page).toHaveURL(new RegExp(`fecha=${fecha}`));
   const seccion = page.getByRole("region", { name: "Ejercicio" });
   await expect(seccion.getByRole("button", { name: /correr/i })).toBeVisible();
-  await expect(seccion.getByRole("button", { name: /correr.*640 kcal/i })).toBeVisible();
+  await expect(seccion.getByRole("button", { name: /correr.*560 kcal/i })).toBeVisible();
 
   await seccion.getByRole("button", { name: /correr/i }).click();
   await page.getByRole("dialog", { name: "Editar Correr" }).getByRole("button", { name: "Borrar" }).click();
