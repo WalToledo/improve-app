@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dimensionesReducidas, validarImagen } from "@/lib/imagen";
+import { dimensionesReducidas, validarFotos, validarImagen } from "@/lib/imagen";
 
 describe("dimensionesReducidas", () => {
   it("horizontal: el ancho queda en 1024", () => {
@@ -25,5 +25,19 @@ describe("validarImagen", () => {
     expect(validarImagen(null)).toBe("Falta la imagen");
     expect(validarImagen("texto")).toBe("Falta la imagen");
     expect(validarImagen(archivo(0, "image/jpeg"))).toBe("Falta la imagen");
+  });
+});
+
+describe("validarFotos", () => {
+  const foto = () => new File([new Uint8Array(1000)], "a.jpg", { type: "image/jpeg" });
+  it("acepta de 1 a 4 fotos con descripción opcional", () => {
+    expect(validarFotos([foto()], null)).toBeNull();
+    expect(validarFotos([foto(), foto(), foto(), foto()], "budín casero")).toBeNull();
+  });
+  it("rechaza sin fotos, más de 4, una inválida o descripción larga", () => {
+    expect(validarFotos([], null)).toBe("Falta la imagen");
+    expect(validarFotos([foto(), foto(), foto(), foto(), foto()], null)).toMatch(/Hasta 4/);
+    expect(validarFotos([foto(), "x"], null)).toBe("Falta la imagen");
+    expect(validarFotos([foto()], "a".repeat(501))).toMatch(/500/);
   });
 });

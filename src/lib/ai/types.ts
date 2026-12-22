@@ -18,7 +18,14 @@ export type ResultadoAnalisis =
   | { ok: true; items: ItemPropuesto[] }
   | { ok: false; error: ErrorAnalisis };
 
+export type ResultadoTranscripcion = { ok: true; texto: string } | { ok: false; error: ErrorAnalisis };
+
+export type Archivo = { data: Buffer; mimeType: string };
+
 export interface FoodAnalyzer {
   analizarTexto(texto: string): Promise<ResultadoAnalisis>;
-  analizarImagen(imagen: { data: Buffer; mimeType: string }): Promise<ResultadoAnalisis>;
+  /** Una o más fotos de la misma comida, con una descripción opcional (ingredientes, receta). */
+  analizarFotos(fotos: { imagenes: Archivo[]; descripcion?: string }): Promise<ResultadoAnalisis>;
+  /** Audio → texto en español, tal cual lo dijo. */
+  transcribir(audio: Archivo): Promise<ResultadoTranscripcion>;
 }

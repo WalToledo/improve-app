@@ -17,5 +17,7 @@ export const mockAnalyzer: FoodAnalyzer = {
     if (t === "falla") return { ok: false, error: "invalido" };
     return fixture(t === "no-comida" ? "vacio" : "texto");
   },
-  analizarImagen: () => fixture("imagen"),
+  // Con descripción simula una preparación casera dictada (un solo ítem).
+  analizarFotos: ({ descripcion }) => fixture(descripcion ? "casero" : "imagen"),
+  transcribir: async () => ({ ok: true, texto: "budín casero de avena, huevo y frutos rojos" }),
 };

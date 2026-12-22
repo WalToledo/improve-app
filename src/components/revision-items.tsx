@@ -107,7 +107,7 @@ export function RevisionItems({ items, fecha, comida: comidaInicial, fuente }: P
                 <span className="num text-base text-ink">{fmt.format(m.kcal)}</span> kcal · P {fmt.format(m.proteina)} g · C{" "}
                 {fmt.format(m.carbos)} g · G {fmt.format(m.grasa)} g
               </p>
-              <details open={!items.length}>
+              <details open>
                 <summary className="pressable cursor-pointer text-sm font-semibold text-brand">Valores por 100 g</summary>
                 <div className="mt-3 grid grid-cols-2 gap-3">
                   {CAMPOS_100.map(([campo, label]) => (
