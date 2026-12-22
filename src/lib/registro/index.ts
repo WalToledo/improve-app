@@ -21,7 +21,7 @@ export async function diasConRegistro(userId: string, desde: string, hasta: stri
   return filas.map((f) => f.fecha);
 }
 
-/** Mis alimentos que contienen `q`: favoritos primero, después los más usados y recientes (30 sin búsqueda, 10 con). */
+/** Mis alimentos que contienen `q`: favoritos primero, después recetas, después los más usados y recientes (30 sin búsqueda, 10 con). */
 export async function buscarAlimentosPropios(userId: string, q: string) {
   const patron = `%${normalizarNombre(q).replace(/[\\%_]/g, "\\$&")}%`;
   return db
@@ -34,9 +34,10 @@ export async function buscarAlimentosPropios(userId: string, q: string) {
       carbos100: alimentoPropio.carbos100,
       grasa100: alimentoPropio.grasa100,
       favorito: alimentoPropio.favorito,
+      receta: alimentoPropio.receta,
     })
     .from(alimentoPropio)
     .where(and(eq(alimentoPropio.userId, userId), ilike(alimentoPropio.nombre, patron)))
-    .orderBy(desc(alimentoPropio.favorito), desc(alimentoPropio.usos), desc(alimentoPropio.ultimoUso))
+    .orderBy(desc(alimentoPropio.favorito), desc(alimentoPropio.receta), desc(alimentoPropio.usos), desc(alimentoPropio.ultimoUso))
     .limit(q.trim() ? 10 : 30);
 }

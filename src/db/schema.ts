@@ -91,6 +91,7 @@ export const alimentoPropio = pgTable(
     gramosHabituales: num("gramos_habituales").notNull(),
     usos: integer("usos").notNull().default(1),
     favorito: boolean("favorito").notNull().default(false),
+    receta: boolean("receta").notNull().default(false),
     ultimoUso: timestamp("ultimo_uso").defaultNow().notNull(),
   },
   (t) => [unique("alimento_propio_usuario_nombre").on(t.userId, t.nombre)],

@@ -43,6 +43,13 @@
       "when": 1797907027024,
       "tag": "0005_normal_shockwave",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797909130965,
+      "tag": "0006_early_sersi",
+      "breakpoints": true
     }
   ]
 }
