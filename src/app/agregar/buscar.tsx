@@ -161,6 +161,7 @@ export function CargaBuscar({ fecha, comida }: Props) {
           fecha={fecha}
           comida={comida}
           fuente="texto"
+          cantidadPorFoto
         />
       </div>
     );

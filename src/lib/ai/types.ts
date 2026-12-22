@@ -21,6 +21,13 @@ export type PropuestaEjercicio = z.infer<typeof PropuestaEjercicio>;
 export const RespuestaEjercicio = z.object({ ejercicios: z.array(PropuestaEjercicio) });
 export type ResultadoEjercicio = { ok: true; ejercicios: PropuestaEjercicio[] } | { ok: false; error: ErrorAnalisis };
 
+/** Gramos que se ven en la foto de cada alimento pedido, en el mismo orden; 0 = no aparece. */
+export const RespuestaPorciones = z.object({
+  porciones: z.array(z.object({ alimento: z.string(), gramos: z.number().nonnegative() })),
+});
+export type AlimentoConocido = { nombre: string; kcal100: number };
+export type ResultadoPorciones = { ok: true; gramos: (number | null)[] } | { ok: false; error: ErrorAnalisis };
+
 export type ErrorAnalisis = "no_es_comida" | "cuota" | "invalido" | "red";
 
 export type ResultadoAnalisis =
@@ -35,6 +42,8 @@ export interface FoodAnalyzer {
   analizarTexto(texto: string): Promise<ResultadoAnalisis>;
   /** Una o más fotos de la misma comida, con una descripción opcional (ingredientes, receta). */
   analizarFotos(fotos: { imagenes: Archivo[]; descripcion?: string }): Promise<ResultadoAnalisis>;
+  /** Alimentos ya conocidos + fotos del plato → solo los gramos de cada uno (null = no aparece). */
+  estimarGramos(pedido: { imagenes: Archivo[]; alimentos: AlimentoConocido[] }): Promise<ResultadoPorciones>;
   /** "2 horas corriendo" → actividad, minutos y MET (las kcal las calcula el código). */
   analizarEjercicio(texto: string): Promise<ResultadoEjercicio>;
   /** Audio → texto en español, tal cual lo dijo. */

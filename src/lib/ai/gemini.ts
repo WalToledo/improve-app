@@ -2,6 +2,9 @@ import { GoogleGenAI } from "@google/genai";
 import { z } from "zod";
 import { errorDeApi, pedirConReintento } from "./parse";
 import {
+  RespuestaPorciones,
+  type AlimentoConocido,
+  type ResultadoPorciones,
   RespuestaEjercicio,
   RespuestaIA,
   type Archivo,
@@ -121,6 +124,58 @@ async function transcribir(audio: Archivo): Promise<ResultadoTranscripcion> {
 }
 
 const schemaEjercicio = z.toJSONSchema(RespuestaEjercicio);
+const schemaPorciones = z.toJSONSchema(RespuestaPorciones);
+
+const PROMPT_PORCIONES = `Sos un nutricionista que estima porciones de comida argentina mirando fotos.
+Te paso una o más fotos del mismo plato y la lista de alimentos que hay en él (ya sé qué son y sus calorías).
+Tu única tarea es estimar cuántos GRAMOS de cada alimento de la lista se ven, en el mismo orden de la lista.
+- Usá referencias de tamaño (plato de 26 cm, cubiertos, mano, vaso) para calcular el volumen.
+- Para pastas, arroz y legumbres estimá el peso cocido, tal como está servido.
+- Si un alimento de la lista no aparece en la foto, poné gramos 0.
+- No agregues alimentos que no estén en la lista. Varias fotos son el mismo plato: no sumes dos veces lo mismo.`;
+
+async function estimarGramos({
+  imagenes,
+  alimentos,
+}: {
+  imagenes: Archivo[];
+  alimentos: AlimentoConocido[];
+}): Promise<ResultadoPorciones> {
+  const lista = alimentos.map((a, i) => `${i + 1}. ${a.nombre} (${Math.round(a.kcal100)} kcal cada 100 g)`).join("\n");
+  let error: ResultadoPorciones = { ok: false, error: "red" };
+  for (const modelo of MODELOS) {
+    for (let intento = 0; intento < 2; intento++) {
+      try {
+        const res = await ai.models.generateContent({
+          model: modelo,
+          contents: [{ text: PROMPT_PORCIONES }, ...imagenes.map(parte), { text: `Alimentos:\n${lista}` }],
+          config: {
+            responseMimeType: "application/json",
+            responseJsonSchema: schemaPorciones,
+            httpOptions: { timeout: TIMEOUT_MS },
+          },
+        });
+        const r = RespuestaPorciones.safeParse(JSON.parse(res.text ?? ""));
+        if (!r.success || r.data.porciones.length !== alimentos.length) {
+          error = { ok: false, error: "invalido" };
+          continue; // respuesta mala: un reintento con el mismo modelo
+        }
+        const gramos = r.data.porciones.map((p) => (p.gramos > 0 ? Math.round(p.gramos) : null));
+        return gramos.some((g) => g != null) ? { ok: true, gramos } : { ok: false, error: "no_es_comida" };
+      } catch (e) {
+        if (e instanceof SyntaxError) {
+          error = { ok: false, error: "invalido" };
+          continue;
+        }
+        console.error(`gemini ${modelo} porciones falló`, (e as { status?: number }).status);
+        error = { ok: false, error: errorDeApi(e) };
+        break; // error de API: probar el modelo de respaldo
+      }
+    }
+    if (error.ok === false && error.error === "invalido") return error;
+  }
+  return error;
+}
 
 async function analizarEjercicio(texto: string): Promise<ResultadoEjercicio> {
   let error: ResultadoEjercicio = { ok: false, error: "red" };
@@ -172,4 +227,5 @@ export const geminiAnalyzer: FoodAnalyzer = {
     ]),
   transcribir,
   analizarEjercicio,
+  estimarGramos,
 };
