@@ -115,7 +115,7 @@ export function ItemDelDia({ item }: { item: ItemDia }) {
   const [error, setError] = useState<string>();
   const [pendiente, empezar] = useTransition();
   const g = Number(gramos.trim().replace(",", "."));
-  const kcal = macrosItem({ ...item, gramos: Number.isFinite(g) ? g : 0 }).kcal;
+  const m = macrosItem({ ...item, gramos: Number.isFinite(g) ? g : 0 });
 
   const abrir = () => {
     setGramos(String(item.gramos).replace(".", ","));
@@ -160,8 +160,25 @@ export function ItemDelDia({ item }: { item: ItemDia }) {
             </select>
           </label>
           <p className="text-muted">
-            <span className="num text-2xl text-ink">{fmt.format(kcal)}</span> kcal
+            <span className="num text-2xl text-ink">{fmt.format(m.kcal)}</span> kcal
           </p>
+          <dl className="grid grid-cols-3 gap-3">
+            {(
+              [
+                ["Proteína", m.proteina, "bg-proteina"],
+                ["Carbos", m.carbos, "bg-carbos"],
+                ["Grasas", m.grasa, "bg-grasa"],
+              ] as const
+            ).map(([nombre, valor, color]) => (
+              <div key={nombre} className="flex flex-col gap-1 rounded-control bg-surface-2 p-3">
+                <dt className="flex items-center gap-1.5 text-sm text-muted">
+                  <span aria-hidden className={`size-2.5 rounded-full ${color}`} />
+                  {nombre}
+                </dt>
+                <dd className="num text-xl">{fmt.format(valor)} g</dd>
+              </div>
+            ))}
+          </dl>
           {error && (
             <p role="alert" className="text-sm text-error">
               {error}
