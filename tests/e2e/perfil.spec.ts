@@ -30,9 +30,9 @@ test("perfil + peso calculan la meta, y un peso nuevo la recalcula", async ({ pa
   await expect(page.getByText(kcal(90), { exact: true })).toBeVisible();
 
   // Mismo día: reemplaza el registro anterior.
-  await page.getByLabel("Peso (kg)").fill("95,5");
+  await page.getByLabel("Peso (kg)").fill("85,5");
   await page.getByRole("button", { name: "Registrar peso" }).click();
-  await expect(page.getByText(kcal(95.5), { exact: true })).toBeVisible();
+  await expect(page.getByText(kcal(85.5), { exact: true })).toBeVisible();
   await expect(page.getByRole("list", { name: "Historial de peso" }).getByRole("listitem")).toHaveCount(1);
 });
 
@@ -45,6 +45,6 @@ test("un ajuste manual reemplaza la meta y 'Volver al cálculo' lo limpia", asyn
   await expect(page.getByText("ajustado a mano")).toBeVisible();
 
   await page.getByRole("button", { name: "Volver al cálculo" }).click();
-  await expect(page.getByText(kcal(95.5), { exact: true })).toBeVisible();
+  await expect(page.getByText(kcal(85.5), { exact: true })).toBeVisible();
   await expect(page.getByText("ajustado a mano")).toHaveCount(0);
 });

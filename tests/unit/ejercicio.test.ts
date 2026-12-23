@@ -3,7 +3,7 @@ import { kcalEjercicio, metaConEjercicio } from "@/lib/ejercicio/calculo";
 
 describe("kcalEjercicio", () => {
   it("netas: (MET − 1) × kg × horas", () => {
-    expect(kcalEjercicio(8, 95.5, 120)).toBe(1337);
+    expect(kcalEjercicio(8, 85, 120)).toBe(1190);
     expect(kcalEjercicio(7, 70, 30)).toBe(210);
   });
 });

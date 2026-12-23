@@ -51,7 +51,7 @@ Registrar el ejercicio que no es la rutina habitual (ya contada en el nivel de a
 - **Varias actividades** en un texto ("1 h de bici y media de pesas"): una fila por cada una.
 - **Kcal y minutos**: al cambiar los minutos, las kcal se recalculan con el MET (y en la edición desde Hoy se escalan en proporción). Si se tocan las kcal, quedan como "a mano".
 - **Peso**: el endpoint analiza primero y después pide el peso; si no hay peso registrado, avisa que hay que registrarlo en Perfil.
-- **Gemini real** (con 95,5 kg):
+- **Gemini real** (con un peso de prueba):
   - correr tranqui 2 h: MET 7, 1.337 kcal;
   - bici fuerte 1 h: MET 10; pesas 30 min: MET 5;
   - fútbol: MET 10;
@@ -62,4 +62,4 @@ Registrar el ejercicio que no es la rutina habitual (ya contada en el nivel de a
   - La fórmula ahora es (MET − 1) × kg × horas, porque el MET 1 (estar quieto) ya está en la meta.
   - Los deportes se toman como recreativos salvo que digan "torneo" o "competitivo"; el prompt trae MET de referencia.
   - Un partido de fútbol 5 sin duración se toma como 60 minutos.
-  - Fútbol 5 de una hora con 95,5 kg: antes 955 kcal, ahora 573.
+  - Fútbol 5 de una hora (mismo peso de prueba): antes 955 kcal, ahora 573.
