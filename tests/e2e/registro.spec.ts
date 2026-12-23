@@ -40,6 +40,11 @@ test("editar los gramos de un ítem cambia los totales del día", async ({ page 
   const hoja = page.getByRole("dialog", { name: "Editar arroz blanco" });
   await hoja.getByLabel("Gramos").fill("250");
   await expect(hoja.getByText("325", { exact: true })).toBeVisible();
+  // Macros del ítem recalculados con los gramos nuevos (10 / 20 / 5 por 100 g).
+  for (const [macro, valor] of [["Proteína", "25 g"], ["Carbos", "50 g"], ["Grasas", "13 g"]]) {
+    await expect(hoja.getByRole("definition").filter({ hasText: valor })).toBeVisible();
+    await expect(hoja.getByRole("term").filter({ hasText: macro })).toBeVisible();
+  }
   await hoja.getByRole("button", { name: "Guardar cambios" }).click();
 
   await expect(hoja).toBeHidden();
