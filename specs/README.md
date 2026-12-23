@@ -47,7 +47,7 @@ Texto va antes que foto a propósito: arma todo el circuito IA → revisión →
 ## Estado actual
 
 - Producción: https://improve-app-roan.vercel.app (deploy automático en cada merge a `main`).
-- Repo: https://github.com/WalToledo/improve-app (privado).
+- Repo: https://github.com/WalToledo/improve-app (público).
 - Hechas: 000–014, todas probadas en el iPhone.
 
 ## Futuras (sin detallar)
